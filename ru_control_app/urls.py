@@ -9,7 +9,7 @@ urlpatterns = [
     path('hours', views.hours, name='hours'),
     path('pix', views.pix, name='pix'),
     path('lunch', views.lunch, name='lunch'),
-    path('dinner,', views.dinner, name='dinner'),
+    path('dinner', views.dinner, name='dinner'),
     path('login', views.login, name='login'),
     path('register', views.register, name='register'),
     path('', RedirectView.as_view(url='/home/'), name='index'),
