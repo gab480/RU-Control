@@ -23,10 +23,13 @@ def login(request):
 def register(request):
     if request.method == 'GET':
         profissions = Funcionario.profissions
-        return render(request, 'gestao/register.html', {'current_page':'register', 'profissions': profissions})
+        return render(request, 'gestao/register.html', {'current_page':'register', 'profissions' : profissions})
     if request.method == 'POST':
         form = FuncionarioForm(request.POST)
         if form.is_valid():
             form.save()
-        redirect('home')
+            return redirect('home')
+        elif not form.is_valid():
+            form = FuncionarioForm()
+            return render(request, 'gestao/register.html', {'current_page' : 'register', 'form' : form, 'profissions' : profissions})
         
