@@ -668,6 +668,10 @@ video {
   margin: 0.625rem;
 }
 
+.mb-0 {
+  margin-bottom: 0px;
+}
+
 .mb-10 {
   margin-bottom: 2.5rem;
 }
@@ -720,6 +724,14 @@ video {
   margin-right: 1.25rem;
 }
 
+.mr-auto {
+  margin-right: auto;
+}
+
+.mt-1 {
+  margin-top: 0.25rem;
+}
+
 .mt-2 {
   margin-top: 0.5rem;
 }
@@ -770,6 +782,10 @@ video {
 
 .h-\[480px\] {
   height: 480px;
+}
+
+.h-auto {
+  height: auto;
 }
 
 .h-dvh {
@@ -873,6 +889,10 @@ video {
   justify-content: center;
 }
 
+.justify-items-stretch {
+  justify-items: stretch;
+}
+
 .gap-1 {
   gap: 0.25rem;
 }
@@ -887,6 +907,10 @@ video {
 
 .gap-6 {
   gap: 1.5rem;
+}
+
+.gap-y-4 {
+  row-gap: 1rem;
 }
 
 .whitespace-nowrap {
@@ -977,6 +1001,10 @@ video {
   padding: 1rem;
 }
 
+.p-6 {
+  padding: 1.5rem;
+}
+
 .p-\[8px\] {
   padding: 8px;
 }
@@ -1004,6 +1032,10 @@ video {
 .py-2 {
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
+}
+
+.text-center {
+  text-align: center;
 }
 
 .text-3xl {
@@ -1347,6 +1379,26 @@ video {
     margin-left: 70px;
   }
 
+  .lg\:mr-\[14px\] {
+    margin-right: 14px;
+  }
+
+  .lg\:block {
+    display: block;
+  }
+
+  .lg\:flex {
+    display: flex;
+  }
+
+  .lg\:grid {
+    display: grid;
+  }
+
+  .lg\:hidden {
+    display: none;
+  }
+
   .lg\:h-72 {
     height: 18rem;
   }
@@ -1361,6 +1413,10 @@ video {
 
   .lg\:w-\[72px\] {
     width: 72px;
+  }
+
+  .lg\:w-auto {
+    width: auto;
   }
 
   .lg\:w-full {
@@ -1387,6 +1443,14 @@ video {
 
   .lg\:justify-start {
     justify-content: flex-start;
+  }
+
+  .lg\:justify-self-start {
+    justify-self: start;
+  }
+
+  .lg\:justify-self-center {
+    justify-self: center;
   }
 }
 

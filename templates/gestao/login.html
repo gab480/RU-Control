@@ -1,3 +1,5 @@
+
+
 {% load static %}
 
 
@@ -15,12 +17,15 @@
     <script src="{% static 'js/main.js' %}"></script>
 
 </head>
+
+
 <body class="">
 
     <!--BG-->
     <section class="dark:bg-zinc-800 bg-primary-100 flex flex-col min-h-screen transition-all duration-300 ease-out delay-150">
         
-        <!--theme section-->
+  
+      <!--theme section-->
       <div class=" justify-center lg:justify-start flex">
           <button id="theme" class="bg-primary-200 text-[34px] w-16 h-16 p-2 rounded-xl border-blue-700 
                                         border-[2px] dark:bg-gray-700 dark:border-gray-600 text-primary-100
@@ -29,15 +34,11 @@
                     <i class="bi bi-brightness-high-fill dark:hidden transition-all duration-320"></i>
                     <i class="bi bi-moon-stars-fill transition-all duration-320 hidden dark:block"></i>
                 </button>
-                {% block theme %}
-                {% endblock %}
-      </div>
-
+    </div>
+  
     <!--Logo div-->
     <div id="logo" class="flex flex justify-center">
         <img class="w-[auto] h-36 m-2.5" src="{% static 'img/MODELO.png' %}" alt="Logo">
-        {% block logo %}
-        {% endblock %}
     </div>
 
         <!--Section login-->
@@ -67,7 +68,7 @@
                         
                         
                         
-                        <!--checkbox-->
+                        <!-- checkbox -->
                         <div class="flex text-primary-200 dark:text-gray-300 gap-1 m-2">
                             <input class="ckeckbox:rounded-xl" type="checkbox">
                             <h4>Lembrar minha senha</h4>
@@ -79,7 +80,7 @@
                         <button class="border-2 border-primary-200 dark:border-gray-600 hover:bg-primary-200 
                                     dark:hover:bg-primary-600 w-80 h-11 rounded-xl transition-all
                                     text-primary-200 dark:text-gray-600 dark:hover:text-primary-100 hover:text-primary-100 dark:hover:bg-gray-600">
-                            <h2 class="font-semibold text-lg">Sign in</h2>
+                            <h2 class="font-semibold text-lg">Login</h2>
                         </button>
 
                         <!--login alternative-->
@@ -98,7 +99,8 @@
                         </a>
             </div>
         </div>   
-    
+
+        
 
     </section>
 

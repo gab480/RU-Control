@@ -1,4 +1,6 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from usuarios.models import Funcionario
+from usuarios.forms import FuncionarioForm
 
 def home(request):
     return render(request, 'gestao/home.html', {'current_page':'home'}) 
@@ -19,5 +21,12 @@ def login(request):
     return render(request, 'gestao/login.html', {'current_page':'login'})
 
 def register(request):
-    return render(request, 'gestao/register.html', {'current_page':'register'})
-
+    if request.method == 'GET':
+        profissions = Funcionario.profissions
+        return render(request, 'gestao/register.html', {'current_page':'register', 'profissions': profissions})
+    if request.method == 'POST':
+        form = FuncionarioForm(request.POST)
+        if form.is_valid():
+            form.save()
+        redirect('home')
+        
