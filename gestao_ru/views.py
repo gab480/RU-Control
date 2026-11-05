@@ -1,7 +1,9 @@
 from django.shortcuts import render, redirect
 from usuarios.models import Funcionario
 from usuarios.forms import FuncionarioForm
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def home(request):
     return render(request, 'gestao/home.html', {'current_page':'home'}) 
 
