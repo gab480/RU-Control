@@ -1,7 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from usuarios.models import Funcionario
 from usuarios.forms import FuncionarioForm
-from gestao_ru.models import CardapioAlmoco, CardapioJantar, HorarioFuncionamento
+from gestao_ru.models import CardapioAlmoco, CardapioJantar, HorarioFuncionamento, ChavePix
+from gestao_ru.forms import ChavePixForm
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 import pandas as pd
@@ -631,4 +632,89 @@ def salvar_planilha_almoco(arquivo_field, dias, semana_inicio):
         df.to_csv(file_path, index=False, encoding='utf-8')
     else:
         df.to_excel(file_path, index=False, engine='openpyxl')
+
+
+# ==================== PIX CRUD ====================
+
+@login_required
+def pix(request):
+    """Visualizar chave PIX ativa (READ)"""
+    chave = ChavePix.get_chave_ativa()
+    return render(request, 'gestao/pix.html', {'chave': chave, 'current_page': 'pix'})
+
+
+@login_required
+def pix_upload(request):
+    """Criar nova chave PIX (CREATE)"""
+    chave_existente = ChavePix.get_chave_ativa()
+
+    if request.method == 'POST':
+        form = ChavePixForm(request.POST)
+        if form.is_valid():
+            chave = form.save(commit=False)
+            # Pega o funcionário logado se existir
+            if hasattr(request.user, 'funcionario'):
+                chave.criado_por = request.user.funcionario
+            chave.ativa = True
+            chave.save()
+            messages.success(request, 'Chave Pix cadastrada com sucesso!')
+            return redirect('pix')
+    else:
+        form = ChavePixForm()
+
+    context = {
+        'form': form,
+        'chave': chave_existente,
+        'current_page': 'pix',
+        'is_edit': False,
+    }
+    return render(request, 'gestao/pix_upload.html', context)
+
+
+@login_required
+def pix_edit(request):
+    """Editar chave PIX ativa (UPDATE)"""
+    chave = ChavePix.get_chave_ativa()
+
+    if not chave:
+        messages.error(request, 'Nenhuma chave Pix ativa para editar.')
+        return redirect('pix')
+
+    if request.method == 'POST':
+        form = ChavePixForm(request.POST, instance=chave)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Chave Pix atualizada com sucesso!')
+            return redirect('pix')
+    else:
+        form = ChavePixForm(instance=chave)
+
+    context = {
+        'form': form,
+        'chave': chave,
+        'current_page': 'pix',
+        'is_edit': True,
+    }
+    return render(request, 'gestao/pix_upload.html', context)
+
+
+@login_required
+def pix_delete(request):
+    """Excluir chave PIX ativa (DELETE)"""
+    chave = ChavePix.get_chave_ativa()
+
+    if not chave:
+        messages.error(request, 'Nenhuma chave Pix ativa para excluir.')
+        return redirect('pix')
+
+    if request.method == 'POST':
+        chave.delete()
+        messages.success(request, 'Chave Pix excluída com sucesso!')
+        return redirect('pix')
+
+    context = {
+        'chave': chave,
+        'current_page': 'pix',
+    }
+    return render(request, 'gestao/pix_delete_confirm.html', context)
 

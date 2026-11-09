@@ -122,3 +122,60 @@ class HorarioFuncionamento(models.Model):
         if self.jantar_inicio and self.jantar_fim:
             return f"{self.jantar_inicio.strftime('%H:%M')} - {self.jantar_fim.strftime('%H:%M')}"
         return "—"
+
+
+class ChavePix(models.Model):
+    """Chave PIX do RU - apenas uma ativa por vez"""
+    TIPO_CHOICES = [
+        ('cpf', 'CPF'),
+        ('cnpj', 'CNPJ'),
+        ('email', 'E-mail'),
+        ('telefone', 'Telefone'),
+        ('aleatoria', 'Chave Aleatória'),
+    ]
+
+    # Dados da chave
+    tipo = models.CharField(max_length=20, choices=TIPO_CHOICES, verbose_name="Tipo da Chave")
+    valor = models.CharField(max_length=255, verbose_name="Chave Pix")
+    descricao = models.TextField(blank=True, default="Chave institucional do RU Campus Caraúbas", verbose_name="Descrição")
+
+    # Controle
+    ativa = models.BooleanField(default=True, verbose_name="Ativa")
+    criado_por = models.ForeignKey('usuarios.Funcionario', on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Criado por")
+    criado_em = models.DateTimeField(auto_now_add=True, verbose_name="Criado em")
+    atualizado_em = models.DateTimeField(auto_now=True, verbose_name="Atualizado em")
+
+    class Meta:
+        db_table = 'gestao_ru_chave_pix'
+        verbose_name = "Chave Pix"
+        verbose_name_plural = "Chaves Pix"
+        ordering = ['-criado_em']
+
+    def __str__(self):
+        return f"{self.get_tipo_display()}: {self.valor}"
+
+    def save(self, *args, **kwargs):
+        # Garante que só existe uma chave ativa
+        if self.ativa:
+            ChavePix.objects.filter(ativa=True).update(ativa=False)
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def get_chave_ativa(cls):
+        """Retorna a chave PIX ativa mais recente"""
+        return cls.objects.filter(ativa=True).first()
+
+    def get_valor_formatado(self):
+        """Retorna o valor formatado conforme o tipo"""
+        valor = self.valor.replace('.', '').replace('/', '').replace('-', '').replace(' ', '')
+        if self.tipo == 'cnpj' and len(valor) == 14:
+            return f"{valor[:2]}.{valor[2:5]}.{valor[5:8]}/{valor[8:12]}-{valor[12:]}"
+        elif self.tipo == 'cpf' and len(valor) == 11:
+            return f"{valor[:3]}.{valor[3:6]}.{valor[6:9]}-{valor[9:]}"
+        elif self.tipo == 'telefone' and len(valor) >= 10:
+            # Formato: (XX) XXXXX-XXXX ou (XX) XXXX-XXXX
+            if len(valor) == 11:
+                return f"({valor[:2]}) {valor[2:7]}-{valor[7:]}"
+            else:
+                return f"({valor[:2]}) {valor[2:6]}-{valor[6:]}"
+        return self.valor
