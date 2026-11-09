@@ -1,3 +1,4 @@
+// Função tema
 (function() {
     const savedTheme = localStorage.getItem('theme');
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -22,3 +23,5 @@ window.addEventListener('DOMContentLoaded', () => {
 
     });
 });
+
+

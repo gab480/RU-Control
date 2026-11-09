@@ -1,7 +1,20 @@
 from django.urls import path
+from . import views
 
 
 urlpatterns = [
-
-    
+    path('home/', views.home, name='home'),
+    path('horarios/', views.hours, name='hours'),
+    path('horarios/upload/', views.hours_upload, name='hours_upload'),
+    path('horarios/excluir/<int:dia_semana>/', views.hours_delete_dia, name='hours_delete_dia'),
+    path('horarios/editar/<int:dia_semana>/', views.hours_edit_dia, name='hours_edit_dia'),
+    path('pix/', views.pix, name='pix'),
+    path('almoco/', views.lunch, name='lunch'),
+    path('almoco/upload/', views.lunch_upload, name='lunch_upload'),
+    path('almoco/excluir/', views.lunch_delete, name='lunch_delete'),
+    path('almoco/editar/<int:dia_index>/', views.lunch_edit_dia, name='lunch_edit_dia'),
+    path('jantar/', views.dinner, name='dinner'),
+    path('jantar/upload/', views.dinner_upload, name='dinner_upload'),
+    path('jantar/excluir/', views.dinner_delete, name='dinner_delete'),
+    path('jantar/editar/<int:dia_index>/', views.dinner_edit_dia, name='dinner_edit_dia'),
 ]

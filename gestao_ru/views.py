@@ -1,37 +1,634 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from usuarios.models import Funcionario
 from usuarios.forms import FuncionarioForm
+from gestao_ru.models import CardapioAlmoco, CardapioJantar, HorarioFuncionamento
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+import pandas as pd
+
 
 @login_required
 def home(request):
-    return render(request, 'gestao/home.html', {'current_page':'home'}) 
+    return render(request, 'gestao/home.html', {'current_page':'home'})
 
+@login_required
 def hours(request):
-    return render(request, 'gestao/hours.html', {'current_page':'hours'})
+    # Pega todos os horários publicados, ordenados por dia da semana
+    horarios = HorarioFuncionamento.objects.filter(publicado=True).order_by('dia_semana')
 
+    context = {
+        'horarios': horarios,
+        'current_page': 'hours'
+    }
+
+    return render(request, 'gestao/hours.html', context)
+
+@login_required
+def hours_upload(request):
+    """Upload/Edição de horários - acessível a usuários autenticados"""
+    # Verifica se já existe configuração publicada
+    horario_existente = HorarioFuncionamento.objects.filter(publicado=True).first()
+
+    if request.method == 'POST':
+        # Dados do formulário
+        dia_semana = request.POST.get('dia_semana')
+        almoco_inicio = request.POST.get('almoco_inicio')
+        almoco_fim = request.POST.get('almoco_fim')
+        jantar_inicio = request.POST.get('jantar_inicio')
+        jantar_fim = request.POST.get('jantar_fim')
+        status = request.POST.get('status')
+        publicado = request.POST.get('publicado') == 'on'
+
+        if not dia_semana:
+            messages.error(request, 'Selecione o dia da semana.')
+        else:
+            try:
+                dia_semana = int(dia_semana)
+
+                # Valida horários se status não for fechado
+                if status != 'fechado':
+                    if status in ['aberto', 'apenas_almoco'] and (not almoco_inicio or not almoco_fim):
+                        messages.error(request, 'Informe horário de almoço.')
+                        raise ValueError()
+                    if status in ['aberto', 'apenas_jantar'] and (not jantar_inicio or not jantar_fim):
+                        messages.error(request, 'Informe horário de jantar.')
+                        raise ValueError()
+
+                # Limpa campos irrelevantes conforme status selecionado
+                if status == 'fechado':
+                    almoco_inicio = almoco_fim = jantar_inicio = jantar_fim = None
+                elif status == 'apenas_almoco':
+                    jantar_inicio = jantar_fim = None
+                elif status == 'apenas_jantar':
+                    almoco_inicio = almoco_fim = None
+
+                # Verifica se já existe horário para este dia
+                horario = HorarioFuncionamento.objects.filter(dia_semana=dia_semana, publicado=True).first()
+
+                if horario:
+                    # Atualiza existente
+                    horario.almoco_inicio = almoco_inicio
+                    horario.almoco_fim = almoco_fim
+                    horario.jantar_inicio = jantar_inicio
+                    horario.jantar_fim = jantar_fim
+                    horario.status = status
+                    horario.publicado = publicado
+                    horario.save()
+                    messages.success(request, 'Horário atualizado com sucesso!')
+                else:
+                    # Cria novo
+                    horario = HorarioFuncionamento.objects.create(
+                        dia_semana=dia_semana,
+                        almoco_inicio=almoco_inicio,
+                        almoco_fim=almoco_fim,
+                        jantar_inicio=jantar_inicio,
+                        jantar_fim=jantar_fim,
+                        status=status,
+                        publicado=publicado
+                    )
+                    messages.success(request, 'Horário criado com sucesso!')
+
+                return redirect('hours')
+            except ValueError:
+                pass
+            except Exception as e:
+                messages.error(request, f'Erro ao processar: {str(e)}')
+
+    # Dias da semana para o template
+    DIAS_SEMANA = [
+        (0, 'Segunda-feira'),
+        (1, 'Terça-feira'),
+        (2, 'Quarta-feira'),
+        (3, 'Quinta-feira'),
+        (4, 'Sexta-feira'),
+        (5, 'Sábado'),
+        (6, 'Domingo'),
+    ]
+
+    STATUS_CHOICES = [
+        ('aberto', 'Aberto (Almoço e Jantar)'),
+        ('apenas_almoco', 'Apenas Almoço'),
+        ('apenas_jantar', 'Apenas Jantar'),
+        ('fechado', 'Fechado'),
+    ]
+
+    context = {
+        'horario': horario_existente,
+        'current_page': 'hours',
+        'is_edit': horario_existente is not None,
+        'dias_semana': DIAS_SEMANA,
+        'status_choices': STATUS_CHOICES,
+    }
+    return render(request, 'gestao/hours_upload.html', context)
+
+
+
+@login_required
+def hours_delete_dia(request, dia_semana):
+    """Excluir horário de um dia específico"""
+    horario = HorarioFuncionamento.objects.filter(dia_semana=dia_semana, publicado=True).first()
+
+    if not horario:
+        messages.error(request, 'Horário não encontrado.')
+        return redirect('hours')
+
+    DIAS_SEMANA = [
+        (0, 'Segunda-feira'),
+        (1, 'Terça-feira'),
+        (2, 'Quarta-feira'),
+        (3, 'Quinta-feira'),
+        (4, 'Sexta-feira'),
+        (5, 'Sábado'),
+        (6, 'Domingo'),
+    ]
+
+    dia_nome = dict(DIAS_SEMANA)[dia_semana]
+
+    if request.method == 'POST':
+        horario.delete()
+        messages.success(request, f'Horário de {dia_nome} excluído com sucesso!')
+        return redirect('hours')
+
+    context = {
+        'horario': horario,
+        'dia_semana': dia_semana,
+        'dia_nome': dia_nome,
+        'current_page': 'hours',
+    }
+    return render(request, 'gestao/hours_delete_dia_confirm.html', context)
+
+
+@login_required
+def hours_edit_dia(request, dia_semana):
+    """Editar horário de um dia específico"""
+    horario = HorarioFuncionamento.objects.filter(dia_semana=dia_semana, publicado=True).first()
+
+    if not horario:
+        messages.error(request, 'Horário não encontrado.')
+        return redirect('hours')
+
+    DIAS_SEMANA = [
+        (0, 'Segunda-feira'),
+        (1, 'Terça-feira'),
+        (2, 'Quarta-feira'),
+        (3, 'Quinta-feira'),
+        (4, 'Sexta-feira'),
+        (5, 'Sábado'),
+        (6, 'Domingo'),
+    ]
+
+    STATUS_CHOICES = [
+        ('aberto', 'Aberto (Almoço e Jantar)'),
+        ('apenas_almoco', 'Apenas Almoço'),
+        ('apenas_jantar', 'Apenas Jantar'),
+        ('fechado', 'Fechado'),
+    ]
+
+    if request.method == 'POST':
+        almoco_inicio = request.POST.get('almoco_inicio')
+        almoco_fim = request.POST.get('almoco_fim')
+        jantar_inicio = request.POST.get('jantar_inicio')
+        jantar_fim = request.POST.get('jantar_fim')
+        status = request.POST.get('status')
+        publicado = request.POST.get('publicado') == 'on'
+
+        try:
+            # Valida horários se status não for fechado
+            if status != 'fechado':
+                if status in ['aberto', 'apenas_almoco'] and (not almoco_inicio or not almoco_fim):
+                    messages.error(request, 'Informe horário de almoço.')
+                    raise ValueError()
+                if status in ['aberto', 'apenas_jantar'] and (not jantar_inicio or not jantar_fim):
+                    messages.error(request, 'Informe horário de jantar.')
+                    raise ValueError()
+
+            # Limpa campos irrelevantes conforme status selecionado
+            if status == 'fechado':
+                almoco_inicio = almoco_fim = jantar_inicio = jantar_fim = None
+            elif status == 'apenas_almoco':
+                jantar_inicio = jantar_fim = None
+            elif status == 'apenas_jantar':
+                almoco_inicio = almoco_fim = None
+
+            horario.almoco_inicio = almoco_inicio
+            horario.almoco_fim = almoco_fim
+            horario.jantar_inicio = jantar_inicio
+            horario.jantar_fim = jantar_fim
+            horario.status = status
+            horario.publicado = publicado
+            horario.save()
+
+            dia_nome = dict(DIAS_SEMANA)[dia_semana]
+            messages.success(request, f'Horário de {dia_nome} atualizado com sucesso!')
+            return redirect('hours')
+        except ValueError:
+            pass
+        except Exception as e:
+            messages.error(request, f'Erro ao salvar: {str(e)}')
+
+    context = {
+        'horario': horario,
+        'dia_semana': dia_semana,
+        'dia_nome': dict(DIAS_SEMANA)[dia_semana],
+        'current_page': 'hours',
+        'dias_semana': DIAS_SEMANA,
+        'status_choices': STATUS_CHOICES,
+    }
+    return render(request, 'gestao/hours_edit_dia.html', context)
+
+
+@login_required
 def pix(request):
     return render(request, 'gestao/pix.html', {'current_page':'pix'})
 
-def lunch(request):
-    return render(request, 'gestao/lunch.html', {'current_page':'lunch'})
 
+#teste function
+CATEGORIAS = [
+      'principal', 'acompanhamento', 'guarnicao',
+      'salada', 'sobremesa', 'bebida', 'opcional'
+  ]
+
+def ler_planilha_almoco(arquivo):
+      """Lê Excel/CSV e retorna lista de dicts por dia."""
+      if arquivo.name.endswith('.csv'):
+          df = pd.read_csv(arquivo, dtype=str, keep_default_na=False)
+      else:
+          df = pd.read_excel(arquivo, dtype=str, keep_default_na=False)
+
+      # Normaliza colunas
+      df.columns = df.columns.str.strip().str.lower().str.replace(' ', '_')
+
+      dias = []
+      for idx, row in df.iterrows():
+          if idx >= 7:  # máx 7 dias
+              break
+          itens = {}
+          for cat in CATEGORIAS:
+              col = f'almoco_{cat}'
+              val = row.get(col, '').strip() if col in row else ''
+              itens[cat] = val if val else '—'
+          dias.append({
+              'nome': row.get('dia', f'Dia {idx+1}'),
+              'data': row.get('data', ''),
+              'itens': itens
+          })
+      return dias
+
+
+@login_required
+def lunch(request):
+    # Pega o cardápio publicado mais recente
+    cardapio = CardapioAlmoco.objects.filter(publicado=True).first()
+
+    context = {'cardapio': cardapio, 'dias': [], 'current_page': 'lunch'}
+
+    if cardapio and cardapio.arquivo:
+        try:
+            context['dias'] = ler_planilha_almoco(cardapio.arquivo)
+        except Exception as e:
+            context['erro_importacao'] = str(e)
+
+    return render(request, 'gestao/lunch.html', context)
+
+
+@login_required
+def lunch_upload(request):
+    """Upload ou edição de planilha de almoço - acessível a usuários autenticados"""
+    cardapio = CardapioAlmoco.objects.filter(publicado=True).first()
+
+    if request.method == 'POST':
+        arquivo = request.FILES.get('arquivo')
+        semana_inicio = request.POST.get('semana_inicio')
+        publicado = request.POST.get('publicado') == 'on'
+
+        if not arquivo:
+            messages.error(request, 'Selecione um arquivo.')
+        elif not semana_inicio:
+            messages.error(request, 'Informe a data de início da semana.')
+        else:
+            try:
+                from datetime import datetime
+                semana_inicio = datetime.strptime(semana_inicio, '%Y-%m-%d').date()
+
+                if cardapio:
+                    # Editar existente
+                    cardapio.arquivo = arquivo
+                    cardapio.semana_inicio = semana_inicio
+                    cardapio.publicado = publicado
+                    cardapio.save()
+                    messages.success(request, 'Cardápio atualizado com sucesso!')
+                else:
+                    # Criar novo
+                    cardapio = CardapioAlmoco.objects.create(
+                        arquivo=arquivo,
+                        semana_inicio=semana_inicio,
+                        publicado=publicado
+                    )
+                    messages.success(request, 'Cardápio criado com sucesso!')
+
+                return redirect('lunch')
+            except Exception as e:
+                messages.error(request, f'Erro ao processar: {str(e)}')
+
+    context = {
+        'cardapio': cardapio,
+        'current_page': 'lunch',
+        'is_edit': cardapio is not None,
+    }
+    return render(request, 'gestao/lunch_upload.html', context)
+
+
+@login_required
+def lunch_delete(request):
+    """Excluir cardápio de almoço - acessível a usuários autenticados"""
+    cardapio = CardapioAlmoco.objects.filter(publicado=True).first()
+
+    if request.method == 'POST':
+        if cardapio:
+            # Deletar arquivo físico também
+            if cardapio.arquivo:
+                cardapio.arquivo.delete(save=False)
+            cardapio.delete()
+            messages.success(request, 'Cardápio excluído com sucesso!')
+        return redirect('lunch')
+
+    context = {
+        'cardapio': cardapio,
+        'current_page': 'lunch',
+    }
+    return render(request, 'gestao/lunch_delete_confirm.html', context)
+
+
+@login_required
 def dinner(request):
     return render(request, 'gestao/dinner.html', {'current_page':'dinner'})
 
-def login(request):
-    return render(request, 'gestao/login.html', {'current_page':'login'})
 
-def register(request):
-    if request.method == 'GET':
-        profissions = Funcionario.profissions
-        return render(request, 'gestao/register.html', {'current_page':'register', 'profissions' : profissions})
+@login_required
+def lunch_edit_dia(request, dia_index):
+    """Editar um dia específico do cardápio - edição inline dos itens"""
+    cardapio = CardapioAlmoco.objects.filter(publicado=True).first()
+
+    if not cardapio or not cardapio.arquivo:
+        messages.error(request, 'Nenhum cardápio disponível para edição.')
+        return redirect('lunch')
+
+    try:
+        dias = ler_planilha_almoco(cardapio.arquivo)
+
+        if dia_index < 0 or dia_index >= len(dias):
+            messages.error(request, 'Dia inválido.')
+            return redirect('lunch')
+
+        dia = dias[dia_index]
+
+        if request.method == 'POST':
+            # Atualizar os itens do dia com os valores do formulário
+            novos_itens = {}
+            for cat in CATEGORIAS:
+                valor = request.POST.get(f'item_{cat}', '').strip()
+                novos_itens[cat] = valor if valor else '—'
+
+            # Atualizar o dia na lista
+            dias[dia_index]['itens'] = novos_itens
+
+            # Reescrever o arquivo completo com os dados atualizados
+            try:
+                salvar_planilha_almoco(cardapio.arquivo, dias, cardapio.semana_inicio)
+                messages.success(request, f'Cardápio de {dia["nome"]} atualizado com sucesso!')
+                return redirect('lunch')
+            except Exception as e:
+                messages.error(request, f'Erro ao salvar: {str(e)}')
+                # Manter os valores digitados no template
+                dia['itens'] = novos_itens
+
+        context = {
+            'cardapio': cardapio,
+            'dia': dia,
+            'dia_index': dia_index,
+            'current_page': 'lunch',
+            'categorias': CATEGORIAS,
+        }
+        return render(request, 'gestao/lunch_edit_dia.html', context)
+
+    except Exception as e:
+        messages.error(request, f'Erro ao ler planilha: {str(e)}')
+        return redirect('lunch')
+
+
+def ler_planilha_jantar(arquivo):
+    """Lê Excel/CSV e retorna lista de dicts por dia."""
+    if arquivo.name.endswith('.csv'):
+        df = pd.read_csv(arquivo, dtype=str, keep_default_na=False)
+    else:
+        df = pd.read_excel(arquivo, dtype=str, keep_default_na=False)
+
+    # Normaliza colunas
+    df.columns = df.columns.str.strip().str.lower().str.replace(' ', '_')
+
+    dias = []
+    for idx, row in df.iterrows():
+        if idx >= 7:  # máx 7 dias
+            break
+        itens = {}
+        for cat in CATEGORIAS:
+            col = f'jantar_{cat}'
+            val = row.get(col, '').strip() if col in row else ''
+            itens[cat] = val if val else '—'
+        dias.append({
+            'nome': row.get('dia', f'Dia {idx+1}'),
+            'data': row.get('data', ''),
+            'itens': itens
+        })
+    return dias
+
+
+@login_required
+def dinner(request):
+    # Pega o cardápio publicado mais recente
+    cardapio = CardapioJantar.objects.filter(publicado=True).first()
+
+    context = {'cardapio': cardapio, 'dias': [], 'current_page': 'dinner'}
+
+    if cardapio and cardapio.arquivo:
+        try:
+            context['dias'] = ler_planilha_jantar(cardapio.arquivo)
+        except Exception as e:
+            context['erro_importacao'] = str(e)
+
+    return render(request, 'gestao/dinner.html', context)
+
+
+@login_required
+def dinner_upload(request):
+    """Upload ou edição de planilha de jantar - acessível a usuários autenticados"""
+    cardapio = CardapioJantar.objects.filter(publicado=True).first()
+
     if request.method == 'POST':
-        form = FuncionarioForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('home')
-        elif not form.is_valid():
-            form = FuncionarioForm()
-            return render(request, 'gestao/register.html', {'current_page' : 'register', 'form' : form, 'profissions' : profissions})
-        
+        arquivo = request.FILES.get('arquivo')
+        semana_inicio = request.POST.get('semana_inicio')
+        publicado = request.POST.get('publicado') == 'on'
+
+        if not arquivo:
+            messages.error(request, 'Selecione um arquivo.')
+        elif not semana_inicio:
+            messages.error(request, 'Informe a data de início da semana.')
+        else:
+            try:
+                from datetime import datetime
+                semana_inicio = datetime.strptime(semana_inicio, '%Y-%m-%d').date()
+
+                if cardapio:
+                    # Editar existente
+                    cardapio.arquivo = arquivo
+                    cardapio.semana_inicio = semana_inicio
+                    cardapio.publicado = publicado
+                    cardapio.save()
+                    messages.success(request, 'Cardápio atualizado com sucesso!')
+                else:
+                    # Criar novo
+                    cardapio = CardapioJantar.objects.create(
+                        arquivo=arquivo,
+                        semana_inicio=semana_inicio,
+                        publicado=publicado
+                    )
+                    messages.success(request, 'Cardápio criado com sucesso!')
+
+                return redirect('dinner')
+            except Exception as e:
+                messages.error(request, f'Erro ao processar: {str(e)}')
+
+    context = {
+        'cardapio': cardapio,
+        'current_page': 'dinner',
+        'is_edit': cardapio is not None,
+    }
+    return render(request, 'gestao/dinner_upload.html', context)
+
+
+@login_required
+def dinner_delete(request):
+    """Excluir cardápio de jantar - acessível a usuários autenticados"""
+    cardapio = CardapioJantar.objects.filter(publicado=True).first()
+
+    if request.method == 'POST':
+        if cardapio:
+            # Deletar arquivo físico também
+            if cardapio.arquivo:
+                cardapio.arquivo.delete(save=False)
+            cardapio.delete()
+            messages.success(request, 'Cardápio excluído com sucesso!')
+        return redirect('dinner')
+
+    context = {
+        'cardapio': cardapio,
+        'current_page': 'dinner',
+    }
+    return render(request, 'gestao/dinner_delete_confirm.html', context)
+
+
+@login_required
+def dinner_edit_dia(request, dia_index):
+    """Editar um dia específico do cardápio de jantar - edição inline dos itens"""
+    cardapio = CardapioJantar.objects.filter(publicado=True).first()
+
+    if not cardapio or not cardapio.arquivo:
+        messages.error(request, 'Nenhum cardápio disponível para edição.')
+        return redirect('dinner')
+
+    try:
+        dias = ler_planilha_jantar(cardapio.arquivo)
+
+        if dia_index < 0 or dia_index >= len(dias):
+            messages.error(request, 'Dia inválido.')
+            return redirect('dinner')
+
+        dia = dias[dia_index]
+
+        if request.method == 'POST':
+            # Atualizar os itens do dia com os valores do formulário
+            novos_itens = {}
+            for cat in CATEGORIAS:
+                valor = request.POST.get(f'item_{cat}', '').strip()
+                novos_itens[cat] = valor if valor else '—'
+
+            # Atualizar o dia na lista
+            dias[dia_index]['itens'] = novos_itens
+
+            # Reescrever o arquivo completo com os dados atualizados
+            try:
+                salvar_planilha_jantar(cardapio.arquivo, dias, cardapio.semana_inicio)
+                messages.success(request, f'Cardápio de {dia["nome"]} atualizado com sucesso!')
+                return redirect('dinner')
+            except Exception as e:
+                messages.error(request, f'Erro ao salvar: {str(e)}')
+                # Manter os valores digitados no template
+                dia['itens'] = novos_itens
+
+        context = {
+            'cardapio': cardapio,
+            'dia': dia,
+            'dia_index': dia_index,
+            'current_page': 'dinner',
+            'categorias': CATEGORIAS,
+        }
+        return render(request, 'gestao/dinner_edit_dia.html', context)
+
+    except Exception as e:
+        messages.error(request, f'Erro ao ler planilha: {str(e)}')
+        return redirect('dinner')
+
+
+def salvar_planilha_jantar(arquivo_field, dias, semana_inicio):
+    """Reescreve o arquivo Excel/CSV com os dias atualizados"""
+    import pandas as pd
+    from datetime import timedelta
+
+    # Preparar dados para DataFrame
+    rows = []
+    for idx, dia in enumerate(dias):
+        data_dia = (semana_inicio + timedelta(days=idx)).strftime('%d/%m/%Y')
+        row = {
+            'dia': dia['nome'],
+            'data': dia.get('data', data_dia),
+        }
+        for cat in CATEGORIAS:
+            row[f'jantar_{cat}'] = dia['itens'].get(cat, '—')
+        rows.append(row)
+
+    df = pd.DataFrame(rows)
+
+    # Salvar no mesmo formato do arquivo original
+    file_path = arquivo_field.path
+    if file_path.endswith('.csv'):
+        df.to_csv(file_path, index=False, encoding='utf-8')
+    else:
+        df.to_excel(file_path, index=False, engine='openpyxl')
+
+
+def salvar_planilha_almoco(arquivo_field, dias, semana_inicio):
+    """Reescreve o arquivo Excel/CSV com os dias atualizados"""
+    import pandas as pd
+    from datetime import timedelta
+
+    # Preparar dados para DataFrame
+    rows = []
+    for idx, dia in enumerate(dias):
+        data_dia = (semana_inicio + timedelta(days=idx)).strftime('%d/%m/%Y')
+        row = {
+            'dia': dia['nome'],
+            'data': dia.get('data', data_dia),
+        }
+        for cat in CATEGORIAS:
+            row[f'almoco_{cat}'] = dia['itens'].get(cat, '—')
+        rows.append(row)
+
+    df = pd.DataFrame(rows)
+
+    # Salvar no mesmo formato do arquivo original
+    file_path = arquivo_field.path
+    if file_path.endswith('.csv'):
+        df.to_csv(file_path, index=False, encoding='utf-8')
+    else:
+        df.to_excel(file_path, index=False, engine='openpyxl')
+

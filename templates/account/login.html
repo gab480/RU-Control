@@ -89,7 +89,7 @@
                         </label>
                         <div class="relative">
                             {{ form.password }}
-                            <i class="fa fa-lock pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-primary-200 dark:text-gray-400" aria-hidden="true"></i>
+                            <i class="hover:hidden fa fa-lock pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-primary-200 dark:text-gray-400" aria-hidden="true"></i>
                         </div>
                         {% for error in form.password.errors %}
                             <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ error }}</p>
@@ -114,10 +114,10 @@
                         </div>
                     {% endif %}
 
-                    <button type="submit" class="flex h-12 w-full items-center justify-center rounded-xl border-2 border-primary-200 bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:ring-offset-2">
-                        {% trans "Entrar" %}
-                    </button>
-                </form>
+					<button type="submit" class="flex h-12 w-full items-center justify-center rounded-xl border-2 border-primary-200 bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:ring-offset-2">
+						{% trans "Entrar" %}
+					</button>
+				</form>
 
 
                     <br>

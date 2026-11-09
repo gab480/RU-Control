@@ -3,30 +3,16 @@
 {% load static %}
 {% load socialaccount %}
 
+
 {% block head_title %}
     {% trans "Signup" %}
 {% endblock head_title %}
 
+
+
 {% block content %}
 
-
-<!DOCTYPE html>
-<html lang="pt-br" class="">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Acesse sua conta RU Control">
-    <title>{% trans "Login institucional" %} | RU Control</title>
-
-    <link rel="stylesheet" href="{% static 'css/output.css' %}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="{% static 'css/login.css' %}">
-    <script src="{% static 'js/main.js' %}" defer></script>
-</head>
-
-
-<body class="min-h-screen bg-primary-100 dark:bg-zinc-900 transition-colors duration-300">
+    <body class="min-h-screen bg-primary-100 dark:bg-zinc-900 transition-colors duration-300">
     <main class="relative flex min-h-screen flex-col lg:flex-row">
         <!-- Controle de tema -->
         <div class="absolute right-4 top-4 z-10">
@@ -39,7 +25,7 @@
         </div>
 
         <!-- Área de identidade visual -->
-        <section class="flex w-full items-center justify-center bg-primary-100 px-6 py-12 dark:bg-zinc-800 lg:min-h-screen dark:border-r-4 dark:border-primary-200 lg:w-1/2">
+        <section class="flex w-full items-center justify-center bg-primary-100 px-6 py-12 dark:bg-zinc-800 lg:min-h-screen lg:dark:border-r-4 lg:dark:border-primary-200 lg:w-1/2">
             <img src="{% static 'img/MODELO.png' %}"
                  alt="RU Control — Beta Version"
                  class="h-auto max-h-[42vh] w-full max-w-3xl object-contain lg:max-h-[80vh]">
@@ -53,86 +39,90 @@
                     <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Acesse sua conta RU Control</p>
                 </header>
 
+    {% if form.non_field_errors %}
+        <div role="alert" class="mb-5 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
+            {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
 
+        {% if messages %}
+            <div class="mb-5 space-y-2" aria-live="polite">
+                {% for message in messages %}
+                    <p class="rounded-lg border p-3 text-sm
+                        {% if message.tags == 'error' %}border-red-300 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300
+                        {% else %}border-blue-200 bg-blue-50 text-blue-800 dark:bg-blue-950/40 dark:text-blue-200{% endif %}">
+                        {{ message }}
+                    </p>
+                {% endfor %}
+            </div>
+        {% endif %}
 
-    <!--variável link login-->
+    
+
     {% setvar link %}
         <a href="{{ login_url }}">
         {% endsetvar %}
         {% setvar end_link %}
         </a>
     {% endsetvar %}
-    
-    
-    {% if not SOCIALACCOUNT_ONLY %}
-        <form method="post" action="{% url 'account_signup' %}" class="space-y-2.5">
-                {% csrf_token %}
-                <label for="{{ form.signup.id_for_label }}" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">
-                    {% trans "Endereço de e-mail" %}
-                </label>
-                <div class="relative">
-                    {{ form.email }}
-                    <i class="fa fa-envelope absolute right-4 top-1/2 -translate-y-1/2 text-primary-200 dark:text-gray-400" aria-hidden="true"></i>
-                </div>
 
-                <label for="{{ form.username.id_for_label }}" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-200">
-                    {% trans "Nome de usuário" %}
-                </label>
-                <div class="relative">
-                    {{ form.username }}
-                    <i class="fa fa-user pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-primary-200 dark:text-gray-400" aria-hidden="true"></i>
-                </div>
-
-                <label for="{{ form.password.id_for_label }}" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-200">
-                    {% trans "Senha" %}
-                </label>
-                <div class="relative">
-                    {{ form.password1 }}
-                    <i class="fa fa-lock pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-primary-200 dark:text-gray-400" aria-hidden="true"></i>
-                </div>
-
-                <label for="{{ form.password.id_for_label }}" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-200">
-                            {% trans "Senha" %}
-                </label>
-                <div class="relative">
-                    {{ form.password2 }}
-                    <i class="fa fa-lock pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-primary-200 dark:text-gray-400" aria-hidden="true"></i>
-                </div>
-
-                
-
-                <button type="submit" class="translate-y-2 flex h-12 w-full items-center justify-center rounded-xl border-2 border-primary-200 bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:ring-offset-2">
-                        {% trans "Cadastrar-se" %}
-                </button>
-
-                <!-- {{ redirect_field }} -->
-            
-            
-                </form>
-                
-                
-
-                <button type="submit" class="translate-y-2  mt-4 flex h-12 w-full items-center justify-center rounded-xl border-2 border-primary-200 bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:ring-offset-2">
-                    {{link}}{% trans "Caso você já tenha conta existeste, faça login" %}{{endlink}}
-                </button>
-            
-                
+   
+    {% if PASSKEY_SIGNUP_ENABLED %}
+        {% element hr %}
+        {% endelement %}
+        {% element button href=signup_by_passkey_url tags="prominent,signup,outline,primary" %}
+            {% trans "Sign up using a passkey" %}
+        {% endelement %}
     {% endif %}
+  
+
+    {% if not SOCIALACCOUNT_ONLY %}
+        {% url 'account_signup' as action_url %}
+        {% element form form=form method="post" action=action_url tags="entrance,signup" %}
+            {% slot body %}
+                {% csrf_token %}
+                {% element fields form=form unlabeled=True %}
+                {% endelement %}
+                {{ redirect_field }}
+            {% endslot %}
+            {% slot actions %}
+
+            <div class="translate-y-2 flex h-12 w-full items-center justify-center rounded-xl border-2 border-primary-200 bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:ring-offset-2">
+                {% element button tags="prominent,signup" type="submit" %}
+                    {% trans "Sign Up" %}
+                {% endelement %}
+            </div>
+            {% endslot %}
+        {% endelement %}
+    {% endif %}
+
+    
+    
+    
     
     {% if SOCIALACCOUNT_ENABLED %}
-        <!-- {% include "socialaccount/snippets/login.html" with page_layout="entrance" %} -->
-        
-        <a href="{% provider_login_url 'google' %}" class="font-semibold text-primary-200">    
-            <button type="submit" class="translate-y-2 mt-4 flex h-12 w-full items-center justify-center rounded-xl border-2 border-primary-200 bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:ring-offset-2">
+       <a href="{% provider_login_url 'google' %}" class="font-semibold text-primary-200">    
+            <div class="translate-y-2 mt-4 flex h-12 w-full items-center justify-center rounded-xl border-2 border-primary-200 bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:ring-offset-2">
                 <!-- {% include "socialaccount/snippets/login.html"  %} -->
-                    {% trans "Entrar com email institucional" %}
+                
+                {% trans "Entrar com email institucional" %}
                 <i class="fa-brands fa-google  ml-3"></i>
-            </button>
-        </a>
-        
+        </div>
     {% endif %}
+ 
+    {{link}}
+        <div class="translate-y-2  mt-4 flex h-12 w-full items-center justify-center rounded-xl border-2 border-primary-200 bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:ring-offset-2">
+            {% trans "Caso você já tenha conta existeste, faça login" %}
+        </div>
+    {{end_link}}
 
     
+    
 
-
+    <script src="{% static 'js/main.js' %}" defer></script>
+        </section>
+    </main>
+</body>
 {% endblock content %}

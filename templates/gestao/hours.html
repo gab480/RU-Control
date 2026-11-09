@@ -1,7 +1,126 @@
 {% extends 'gestao/nav_bar.html' %}
 
-
-
 {% block content %}
+  <section class="lg:ml-16 flex-1 min-h-0 p-4 lg:p-6">
+      <!-- Header -->
+      <div class="mb-6">
+          {% if horarios %}
+              <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+                  Horários de Funcionamento
+              </h1>
+              <p class="text-center text-primary-400 dark:text-gray-500 mt-1 text-sm">
+                  {% if horarios.0.publicado %}<span class="text-green-500">●</span> Publicado{% else %}<span class="text-yellow-500">●</span> Rascunho{% endif %}
+                  • Atualizado: {{ horarios.0.atualizado_em|date:"d/m/Y H:i" }}
+              </p>
+          {% else %}
+              <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+                  Horários de Funcionamento
+              </h1>
+              <p class="text-center text-primary-400 dark:text-gray-500 mt-2">Nenhum horário configurado</p>
+          {% endif %}
+      </div>
 
+      {% if messages %}
+      <div class="mb-6">
+          {% for message in messages %}
+          <div class="p-4 rounded-lg text-sm {% if message.tags == 'success' %}bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 border border-green-300 dark:border-green-700{% elif message.tags == 'error' %}bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-700{% else %}bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700{% endif %}">
+              {{ message }}
+          </div>
+          {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if horarios %}
+      <!-- Tabela -->
+      <div class="overflow-x-auto">
+          <div class="inline-block w-full max-w-4xl lg:max-w-full mx-auto">
+              <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden h-[calc(100vh-280px)] lg:h-[600px] flex flex-col">
+
+                  <!-- Header tabela -->
+                  <div class="bg-primary-200 dark:bg-gray-500 px-4 lg:px-6 py-3 lg:py-4 flex-shrink-0">
+                      <h2 class="text-white text-base lg:text-lg font-semibold text-center">Horários da Semana</h2>
+                  </div>
+
+                  <!-- Corpo com scroll -->
+                  <div class="overflow-y-auto overflow-x-auto flex-1 min-h-0">
+                      <table class="w-full table-auto">
+                          <thead>
+                              <tr class="bg-primary-100 dark:bg-gray-700 text-primary-900 dark:text-gray-100 border-b border-primary-200 dark:border-gray-600 sticky top-0 z-10">
+                                  <th class="px-4 lg:px-6 py-3 text-left font-semibold whitespace-nowrap">Dia da Semana</th>
+                                  <th class="px-4 lg:px-6 py-3 text-center font-semibold whitespace-nowrap">Almoço</th>
+                                  <th class="px-4 lg:px-6 py-3 text-center font-semibold whitespace-nowrap">Jantar</th>
+                                  <th class="px-4 lg:px-6 py-3 text-center font-semibold whitespace-nowrap">Status</th>
+                                  <th class="px-4 lg:px-6 py-3 text-center font-semibold whitespace-nowrap">Ações</th>
+                              </tr>
+                          </thead>
+                          <tbody class="divide-y divide-primary-100 dark:divide-gray-700">
+                              {% for h in horarios %}
+                              <tr class="hover:bg-primary-100 dark:hover:bg-gray-700 transition-colors min-h-[3rem]">
+                                  <td class="px-4 lg:px-6 py-3 font-medium text-primary-900 dark:text-gray-100 whitespace-nowrap">
+                                      {{ h.get_dia_semana_display }}
+                                  </td>
+                                  <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ h.get_almoco_display }}</td>
+                                  <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ h.get_jantar_display }}</td>
+                                  <td class="px-4 lg:px-6 py-3 text-center">
+                                      <span class="inline-flex items-center justify-center px-3 py-1 text-xs font-medium
+                                          {% if h.status == 'aberto' %}bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300
+                                          {% elif h.status == 'apenas_almoco' %}bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300
+                                          {% elif h.status == 'apenas_jantar' %}bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300
+                                          {% else %}bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300{% endif %}
+                                          rounded-full">
+                                          {{ h.get_status_display }}
+                                      </span>
+                                  </td>
+                                  <td class="px-4 lg:px-6 py-3 text-center whitespace-nowrap">
+                                      <div class="flex items-center justify-center gap-2">
+                                          <a href="{% url 'hours_edit_dia' h.dia_semana %}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-200 dark:bg-gray-500 text-primary-100 dark:text-gray-100 hover:bg-primary-400 dark:hover:bg-primary-400 transition-colors" title="Editar {{ h.get_dia_semana_display }}">
+                                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                              </svg>
+                                          </a>
+                                          <a href="{% url 'hours_delete_dia' h.dia_semana %}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-500 hover:bg-red-600 text-white transition-colors" title="Excluir {{ h.get_dia_semana_display }}">
+                                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                              </svg>
+                                          </a>
+                                      </div>
+                                  </td>
+                              </tr>
+                              {% empty %}
+                              <tr>
+                                  <td class="px-6 py-8 text-center text-primary-400 dark:text-gray-500" colspan="5">Nenhum dia configurado</td>
+                              </tr>
+                              {% endfor %}
+                          </tbody>
+                      </table>
+                  </div>
+
+                  <!-- Footer -->
+                  <div class="bg-primary-50 dark:bg-gray-800 px-4 lg:px-6 py-3 lg:py-4 border-t border-primary-200 dark:border-gray-700 flex justify-between items-center flex-shrink-0">
+                      <span class="text-sm text-primary-600 dark:text-gray-400">{{ horarios|length }} dias configurados</span>
+                      <div class="flex gap-2">
+                          <a href="{% url 'hours_upload' %}" class="bg-primary-200 hover:bg-primary-400 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                              {% if horarios|length >= 7 %}Adicionar/Alterar{% else %}Adicionar Horários{% endif %}
+                          </a>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+      {% else %}
+      <!-- Estado vazio -->
+      <div class="flex flex-col items-center justify-center h-[calc(100vh-280px)] lg:h-[600px]">
+          <div class="text-center text-primary-400 dark:text-gray-500">
+              <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <p class="text-lg">Nenhum horário configurado</p>
+              <p class="text-sm mt-1">Configure os horários de funcionamento da semana</p>
+              <a href="{% url 'hours_upload' %}" class="mt-6 inline-block bg-primary-200 hover:bg-primary-400 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors">
+                  Configurar Horários
+              </a>
+          </div>
+      </div>
+      {% endif %}
+  </section>
 {% endblock %}

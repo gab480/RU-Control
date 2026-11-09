@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-a%+=8ofxo#9ogm@gfvjnvb)+ullq9-$jp3!8uk*&skufb_+$x*
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
 
 
 # Application definition
@@ -163,3 +163,25 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Media files (FileField uploads)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# ACCOUNT_FORMS = {'signup': 'usuarios.forms.MyCustomSignupForm'}
+# Não exige verificação de e-mail para o usuário logar
+ACCOUNT_EMAIL_VERIFICATION = 'none'
+
+# project/settings.py:
+# ACCOUNT_ADAPTER = 'project.users.adapter.MyAccountAdapter'
+
+#Redirecionar para home
+LOGIN_REDIRECT_URL = "/"
+
+
+
+
+
+
+

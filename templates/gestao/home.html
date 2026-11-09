@@ -1,25 +1,25 @@
 {% extends 'gestao/nav_bar.html' %}
 
 {% block content %}
-<!--Grid Collumns section-->
-            <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 
-                            xl:grid-cols-4 gap-6 justify-center flex-1 ml-0 
-                            lg:ml-[70px] transition-all duration-200 ease-out">
-        
-            <!--Graphic div-->
-            <div class="bg-primary-200 dark:bg-gray-500 lg:h-72 xl:h-80 lg:min-h-[250px] md:min-w-[282px] md:min-w-96 xl:col-span-4 rounded-xl"></div>
+<!-- Grid container: ocupa espaço disponível no flex pai -->
+<section class="lg:ml-20 flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-4 gap-6 p-6">
 
-            <!--Information div-->
-            <div class="bg-primary-200 dark:bg-gray-500 lg:h-72 min-h-[220px] rounded-xl"></div>
-            
-            <!--Information div-->
-            <div class="bg-primary-200 dark:bg-gray-500 lg:h-72 min-h-[220px] rounded-xl"></div>
-
-            <!--Information div-->
-            <div class="bg-primary-200 dark:bg-gray-500 lg:h-72 min-h-[220px] xl:col-span-2 rounded-xl"></div>
-            
-            </section>
-    
+    <!-- Header inline (sem main/header extra) -->
+    <div class="translate-y-5 col-span-full">
+        <h1 class="text-primary-200 dark:text-gray-500 text-3xl font-semibold mb-6 text-center">Informações</h1>
     </div>
-{% endblock %}
 
+    <!-- Graphic div -->
+    <div class="bg-primary-200 dark:bg-gray-500 rounded-xl h-56 sm:h-64 md:min-w-56 md:min-h-72 lg:h-72 xl:h-80 xl:col-span-4"></div>
+
+    <!-- Information div 1 -->
+    <div class="bg-primary-200 dark:bg-gray-500 rounded-xl h-56 sm:h-64 md:min-w-56 md:min-h-72 lg:h-72"></div>
+
+    <!-- Information div 2 -->
+    <div class="bg-primary-200 dark:bg-gray-500 rounded-xl h-56 sm:h-64 md:min-w-56 md:min-h-72 lg:h-72"></div>
+
+    <!-- Information div 3 -->
+    <div class="bg-primary-200 dark:bg-gray-500 rounded-xl h-56 sm:h-64 md:min-w-56 md:min-h-72 lg:h-72 xl:col-span-2"></div>
+
+</section>
+{% endblock %}
