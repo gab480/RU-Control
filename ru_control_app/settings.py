@@ -90,13 +90,10 @@ AUTHENTICATION_BACKENDS = [
 
 
 # Provider specific settings
+# Credenciais vêm do SocialApp configurado no Django Admin (banco de dados)
+# Não defina "APP" aqui para evitar conflito com placeholders
 SOCIALACCOUNT_PROVIDERS = {
     "google": {
-        "APP": {
-            "client_id": "SEU_CLIENT_ID",
-            "secret": "SEU_CLIENT_SECRET",
-            "key": "",
-        },
         "SCOPE": [
             "profile",
             "email",
@@ -158,6 +155,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

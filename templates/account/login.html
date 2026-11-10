@@ -122,12 +122,10 @@
 
                     <br>
                     
-                    <a href="{% provider_login_url 'google' %}" class="font-semibold text-primary-200">    
-                        <button type="submit" class="flex h-12 w-full items-center justify-center rounded-xl border-2 border-primary-200 bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:ring-offset-2">
-                            <!-- {% include "socialaccount/snippets/login.html"  %} -->
-                             {% trans "Entrar com email institucional" %}
-                            <i class="fa-brands fa-google  ml-3"></i>
-                            </button>
+                    <a href="{% provider_login_url 'google' %}"
+                       class="flex h-12 w-full items-center justify-center rounded-xl border-2 border-primary-200 bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:ring-offset-2">
+                        {% trans "Entrar com email institucional" %}
+                        <i class="fa-brands fa-google ml-3"></i>
                     </a>
                         
                     <div class="my-6 flex items-center gap-3">

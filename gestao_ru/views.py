@@ -89,7 +89,7 @@ def hours_upload(request):
                     )
                     messages.success(request, 'Horário criado com sucesso!')
 
-                return redirect('hours')
+                return redirect('gestao_ru:hours')
             except ValueError:
                 pass
             except Exception as e:
@@ -131,7 +131,7 @@ def hours_delete_dia(request, dia_semana):
 
     if not horario:
         messages.error(request, 'Horário não encontrado.')
-        return redirect('hours')
+        return redirect('gestao_ru:hours')
 
     DIAS_SEMANA = [
         (0, 'Segunda-feira'),
@@ -148,7 +148,7 @@ def hours_delete_dia(request, dia_semana):
     if request.method == 'POST':
         horario.delete()
         messages.success(request, f'Horário de {dia_nome} excluído com sucesso!')
-        return redirect('hours')
+        return redirect('gestao_ru:hours')
 
     context = {
         'horario': horario,
@@ -166,7 +166,7 @@ def hours_edit_dia(request, dia_semana):
 
     if not horario:
         messages.error(request, 'Horário não encontrado.')
-        return redirect('hours')
+        return redirect('gestao_ru:hours')
 
     DIAS_SEMANA = [
         (0, 'Segunda-feira'),
@@ -221,7 +221,7 @@ def hours_edit_dia(request, dia_semana):
 
             dia_nome = dict(DIAS_SEMANA)[dia_semana]
             messages.success(request, f'Horário de {dia_nome} atualizado com sucesso!')
-            return redirect('hours')
+            return redirect('gestao_ru:hours')
         except ValueError:
             pass
         except Exception as e:
@@ -327,7 +327,7 @@ def lunch_upload(request):
                     )
                     messages.success(request, 'Cardápio criado com sucesso!')
 
-                return redirect('lunch')
+                return redirect('gestao_ru:lunch')
             except Exception as e:
                 messages.error(request, f'Erro ao processar: {str(e)}')
 
@@ -351,7 +351,7 @@ def lunch_delete(request):
                 cardapio.arquivo.delete(save=False)
             cardapio.delete()
             messages.success(request, 'Cardápio excluído com sucesso!')
-        return redirect('lunch')
+        return redirect('gestao_ru:lunch')
 
     context = {
         'cardapio': cardapio,
@@ -372,14 +372,14 @@ def lunch_edit_dia(request, dia_index):
 
     if not cardapio or not cardapio.arquivo:
         messages.error(request, 'Nenhum cardápio disponível para edição.')
-        return redirect('lunch')
+        return redirect('gestao_ru:lunch')
 
     try:
         dias = ler_planilha_almoco(cardapio.arquivo)
 
         if dia_index < 0 or dia_index >= len(dias):
             messages.error(request, 'Dia inválido.')
-            return redirect('lunch')
+            return redirect('gestao_ru:lunch')
 
         dia = dias[dia_index]
 
@@ -397,7 +397,7 @@ def lunch_edit_dia(request, dia_index):
             try:
                 salvar_planilha_almoco(cardapio.arquivo, dias, cardapio.semana_inicio)
                 messages.success(request, f'Cardápio de {dia["nome"]} atualizado com sucesso!')
-                return redirect('lunch')
+                return redirect('gestao_ru:lunch')
             except Exception as e:
                 messages.error(request, f'Erro ao salvar: {str(e)}')
                 # Manter os valores digitados no template
@@ -414,7 +414,7 @@ def lunch_edit_dia(request, dia_index):
 
     except Exception as e:
         messages.error(request, f'Erro ao ler planilha: {str(e)}')
-        return redirect('lunch')
+        return redirect('gestao_ru:lunch')
 
 
 def ler_planilha_jantar(arquivo):
@@ -495,7 +495,7 @@ def dinner_upload(request):
                     )
                     messages.success(request, 'Cardápio criado com sucesso!')
 
-                return redirect('dinner')
+                return redirect('gestao_ru:dinner')
             except Exception as e:
                 messages.error(request, f'Erro ao processar: {str(e)}')
 
@@ -519,7 +519,7 @@ def dinner_delete(request):
                 cardapio.arquivo.delete(save=False)
             cardapio.delete()
             messages.success(request, 'Cardápio excluído com sucesso!')
-        return redirect('dinner')
+        return redirect('gestao_ru:dinner')
 
     context = {
         'cardapio': cardapio,
@@ -535,14 +535,14 @@ def dinner_edit_dia(request, dia_index):
 
     if not cardapio or not cardapio.arquivo:
         messages.error(request, 'Nenhum cardápio disponível para edição.')
-        return redirect('dinner')
+        return redirect('gestao_ru:dinner')
 
     try:
         dias = ler_planilha_jantar(cardapio.arquivo)
 
         if dia_index < 0 or dia_index >= len(dias):
             messages.error(request, 'Dia inválido.')
-            return redirect('dinner')
+            return redirect('gestao_ru:dinner')
 
         dia = dias[dia_index]
 
@@ -560,7 +560,7 @@ def dinner_edit_dia(request, dia_index):
             try:
                 salvar_planilha_jantar(cardapio.arquivo, dias, cardapio.semana_inicio)
                 messages.success(request, f'Cardápio de {dia["nome"]} atualizado com sucesso!')
-                return redirect('dinner')
+                return redirect('gestao_ru:dinner')
             except Exception as e:
                 messages.error(request, f'Erro ao salvar: {str(e)}')
                 # Manter os valores digitados no template
@@ -577,7 +577,7 @@ def dinner_edit_dia(request, dia_index):
 
     except Exception as e:
         messages.error(request, f'Erro ao ler planilha: {str(e)}')
-        return redirect('dinner')
+        return redirect('gestao_ru:dinner')
 
 
 def salvar_planilha_jantar(arquivo_field, dias, semana_inicio):
@@ -658,7 +658,7 @@ def pix_upload(request):
             chave.ativa = True
             chave.save()
             messages.success(request, 'Chave Pix cadastrada com sucesso!')
-            return redirect('pix')
+            return redirect('gestao_ru:pix')
     else:
         form = ChavePixForm()
 
@@ -678,14 +678,14 @@ def pix_edit(request):
 
     if not chave:
         messages.error(request, 'Nenhuma chave Pix ativa para editar.')
-        return redirect('pix')
+        return redirect('gestao_ru:pix')
 
     if request.method == 'POST':
         form = ChavePixForm(request.POST, instance=chave)
         if form.is_valid():
             form.save()
             messages.success(request, 'Chave Pix atualizada com sucesso!')
-            return redirect('pix')
+            return redirect('gestao_ru:pix')
     else:
         form = ChavePixForm(instance=chave)
 
@@ -705,12 +705,12 @@ def pix_delete(request):
 
     if not chave:
         messages.error(request, 'Nenhuma chave Pix ativa para excluir.')
-        return redirect('pix')
+        return redirect('gestao_ru:pix')
 
     if request.method == 'POST':
         chave.delete()
         messages.success(request, 'Chave Pix excluída com sucesso!')
-        return redirect('pix')
+        return redirect('gestao_ru:pix')
 
     context = {
         'chave': chave,

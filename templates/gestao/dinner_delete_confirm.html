@@ -63,7 +63,7 @@
                           </svg>
                           Sim, Excluir Permanentemente
                       </button>
-                      <a href="{% url 'dinner' %}" class="flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-primary-900 dark:text-gray-100 py-3 px-6 rounded-lg font-medium text-center transition-colors">
+                      <a href="{% url 'gestao_ru:dinner' %}" class="flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-primary-900 dark:text-gray-100 py-3 px-6 rounded-lg font-medium text-center transition-colors">
                           Cancelar
                       </a>
                   </form>
@@ -73,7 +73,7 @@
           <!-- Link para editar em vez de excluir -->
           {% if cardapio %}
           <div class="text-center mt-4">
-              <a href="{% url 'dinner_upload' %}" class="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400 text-sm font-medium">
+              <a href="{% url 'gestao_ru:dinner_upload' %}" class="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400 text-sm font-medium">
                   ← Voltar para editar o cardápio
               </a>
           </div>

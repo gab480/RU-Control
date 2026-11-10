@@ -1,0 +1,166 @@
+{% load static %}
+{% load allauth %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <title>RU Control</title>
+
+    <script src="{% static 'js/main.js' %}"></script>
+
+</head>
+<body class="w-screen h-dvh p-0 m-0">
+
+     <!--BG-->
+    <section class="dark:bg-zinc-800 bg-primary-100 flex flex-col min-h-screen transition-all duration-300 ease-out delay-150">
+
+        
+         <!--Section content horizontal-->
+        <div class="flex flex-col lg:flex-row flex-1 h-auto min-h-0 mt-6 ml-14 mr-20 mb-2 md:items-center">
+
+         <!--Navbar-->
+            <nav id="nav_bar" class="z-50 dark:bg-gray-500 bg-primary-200 w-full md:w-[680px] lg:w-[72px] flex lg:flex-col flex-row lg:mt-6 lg:h-[680px] p-2.5
+                        gap-5 md:gap-[65px] items-center justify-center rounded-xl text-primary-100 dark:text-gray-700
+                        text-3xl transition-all lg:mb-0 mb-14 ">
+
+                <!--Home section-->
+                <a href="{% url 'alunos:home' %}" class="hidden sm:flex">
+                    <div class=" relative group lg:w-full {% if current_page != 'alunos:home' %} dark:hover:text-primary-100 dark:hover:bg-gray-700 dark:hover:border-gray-600 hover:bg-primary-300
+                    rounded-xl hover:border-[2px] hover:border-primary-400 transition-all duration-320 {% endif %} transition-all duration-320">
+
+                            <i class="fa fa-home p-[8px] text-[32px] {% if current_page == 'home' %} dark:text-primary-100 dark:bg-gray-700 dark:border-gray-600 bg-primary-300 border-[2px] border-primary-400 rounded-xl {% endif %}" aria-hidden="true" id="home"></i>
+
+                        <div class="left-4 -translate-x-16 lg:translate-x-0 transform -trangray-x-1/2 absolute lg:trangray-x-[px] lg:left-full lg:top-0 hidden group-hover:flex border-4 border-primary-400
+                        flex-col bg-primary-400 text-primary-100 text-6 rounded-xl p-1 text-[18px] whitespace-nowrap shadow-lg z-10 font-semibold transition-all
+                        dark:bg-gray-700 dark:border-gray-700">
+
+                            <span class="px-11 py-0 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Ínicio</span>
+
+                        </div>
+                    </div>
+                </a>
+
+                <!--options-->
+                <a href="" class="sm:hidden">
+                    <div class="relative group lg:w-full hover:bg-primary-300
+                    rounded-xl hover:border-[2px] hover:border-primary-400 transition-all duration-320
+                    dark:hover:text-primary-100 dark:hover:bg-gray-700 dark:hover:border-gray-600">
+
+                            <i class="fa fa-bars p-[8px] text-[32px] border-primary-400" aria-hidden="true" id="menu"></i>
+
+                        <div class="dark:bg-gray-700 dark:border-gray-700 top-full right-4 translate-x-16  transform -trangray-x-1/2 absolute lg:left-full lg:-top-0.5 hidden group-hover:flex border-4 border-primary-400
+                        flex-col bg-primary-400 text-primary-100 text-6 rounded-xl p-1 text-[18px] whitespace-nowrap shadow-lg z-10 font-semibold transition-all">
+
+                        <span class="px-11 py-0 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Menu</span>
+
+                        </div>
+                    </div>
+                </a>
+
+
+
+               
+
+                <!-- Information section -->
+                <a href="{% url 'alunos:info' %}">
+                <div class="hidden sm:flex relative group items-center justify-center lg:w-full  {% if current_page not in 'hours,pix' %} dark:hover:text-primary-100 dark:hover:bg-gray-700 dark:hover:border-gray-600 hover:bg-primary-300
+                    rounded-xl hover:border-[2px] hover:border-primary-400 transition-all duration-320 {% endif %}">
+
+                    <i class="bi bi-person-fill-exclamation p-[8px] text-[32px] rounded-xl
+                    transition-all duration-320 {% if current_page == 'info'  %} dark:text-primary-100 dark:bg-gray-700 dark:border-gray-600 bg-primary-300 border-[2px] border-primary-400 {% endif %}" style="font-size: 2.5rem" aria-hidden="true" id="info"></i>
+
+                    <div class="md:top-22 md:translate-y-0.5 sm:translate-y-14 sm:top-0.5 left-11 -translate-x-44 lg:translate-x-0 dark:bg-gray-700 dark:border-gray-700 md:top-full md:transform -trangray-x-1/2 lg:trangray-x-[2px] absolute lg:left-full lg:-top-0.5 hidden group-hover:flex  border-4 border-primary-400
+                    flex-col bg-primary-400 text-primary-100 text-6 rounded-xl p-1 text-[18px] whitespace-nowrap shadow-lg z-10 font-semibold transition-all">
+
+                    
+                    <span class="px-12 dark:hover:text-gray-600 hover:text-primary-200 hover:bg-primary-100 duration-320 hover:bg-primary-100 rounded-xl">Visualizar informações</span>
+                   
+
+                   
+                    </div>
+                </div>
+                 </a>
+
+                <!--Food section-->
+                <a href="{% url 'alunos:menu' %}">
+                <div class="hidden sm:flex relative group lg:w-full {% if current_page not in 'lunch,dinner' %} dark:hover:text-primary-100 dark:hover:bg-gray-700 dark:hover:border-gray-600 hover:bg-primary-300 rounded-xl hover:border-[2px] hover:border-primary-400 transition-all duration-320 {% endif %}">
+
+                    <i class="fa fa-cutlery p-[8px] text-[32px] {% if current_page == 'menu' %} dark:text-primary-100 dark:bg-gray-700 dark:border-gray-600 bg-primary-300 border-[2px] border-primary-400 rounded-xl {% endif %}" aria-hidden="true" id="menu"></i>
+
+                    <div class="md:top-12 md:translate-y-0 sm:translate-y-12 sm:top-1 sm:left-6 sm:-translate-x-22 dark:bg-gray-700 dark:border-gray-700 md:left-1/2 md:top-full md:transform -translate-x-1/2 lg:translate-x-[26px] absolute lg:-top-0.5 hidden group-hover:flex  border-4 border-primary-400
+                    flex-col bg-primary-400 text-primary-100 text-6 rounded-xl p-1 text-[18px] whitespace-nowrap shadow-lg  font-semibold transition-all">
+
+                    
+                        <span class="px-10  dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Visualizar cardápio semanal</span>
+                   
+
+                    </div>
+                </div>
+                </a>
+
+                <!--Hours section-->
+                <a href="{% url 'alunos:hours' %}">
+                <div class="hidden sm:flex relative group lg:w-full {% if current_page not in 'lunch,dinner' %} dark:hover:text-primary-100 dark:hover:bg-gray-700 dark:hover:border-gray-600 hover:bg-primary-300 rounded-xl hover:border-[2px] hover:border-primary-400 transition-all duration-320 {% endif %}">
+
+                    <i class="bi bi-clock-fill p-[8px] text-[32px] {% if current_page == 'hours' %} dark:text-primary-100 dark:bg-gray-700 dark:border-gray-600 bg-primary-300 border-[2px] border-primary-400 rounded-xl {% endif %}"></i>
+                    
+                    <div class="md:top-12 md:translate-y-0 sm:translate-y-12 sm:top-1 sm:left-6 sm:-translate-x-22 dark:bg-gray-700 dark:border-gray-700 md:left-1/2 md:top-full md:transform -translate-x-1/2 lg:translate-x-[26px] absolute lg:-top-0.5 hidden group-hover:flex  border-4 border-primary-400
+                    flex-col bg-primary-400 text-primary-100 text-6 rounded-xl p-1 text-[18px] whitespace-nowrap shadow-lg  font-semibold transition-all">
+
+                    
+                    <span class="px-10 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Visualizar horário semanal</span>
+                   
+
+                    </div>
+                </div>
+                </a>
+
+
+
+            <form id="logout-form" method="post" action="{% url 'account_logout' %}" style="display: none;">
+                {% csrf_token %}
+            </form>
+
+
+
+            <!--theme section-->
+            <button id="theme" class="bg-primary-300 text-[34px] p-2 rounded-xl border-primary-400
+                                    border-[2px] dark:bg-gray-700 dark:border-gray-600 text-primary-100
+                                    transition-all duration-320">
+
+                <i class="bi bi-brightness-high-fill dark:hidden transition-all duration-320"></i>
+                <i class="bi bi-moon-stars-fill transition-all duration-320 hidden dark:block"></i>
+            </button>
+
+
+        </nav>
+
+        
+        
+        {% block content %}
+        {% endblock %}
+
+
+        
+        
+        
+        </div>
+
+        {% block logo %}
+        <!--Logo div-->
+            <div id="logo" class="flex flex justify-center mt-4 mb-4">
+                <img class="w-[auto] h-36 m-2.5" src="{% static 'img/MODELO.png' %}" alt="Logo">
+            </div>
+        {% endblock %}
+    </section>
+
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
