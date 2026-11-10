@@ -1,0 +1,73 @@
+{% extends 'gestao/nav_bar.html' %}
+
+{% block content %}
+<section class="flex-1 min-h-0 p-4 lg:p-6 lg:ml-16">
+
+    <!-- Header -->
+    <div class="mb-8 lg:mb-10">
+        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">Excluir Chave Pix</h1>
+        <p class="text-primary-400 dark:text-gray-500 text-center text-sm mt-2">Confirme a exclusão da chave ativa</p>
+    </div>
+
+    <!-- Card de confirmação -->
+    <div class="flex items-start justify-center min-h-[calc(100vh-250px)] px-2 lg:px-0">
+        <div class="w-full max-w-xl mx-auto">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden flex flex-col">
+
+                <!-- Header do card -->
+                <div class="bg-red-100 dark:bg-red-900 px-4 sm:px-6 py-4 flex-shrink-0 border-b border-red-200 dark:border-red-800">
+                    <div class="flex items-center justify-center gap-2 text-red-700 dark:text-red-300">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                        </svg>
+                        <h2 class="text-lg font-semibold">Confirmar Exclusão</h2>
+                    </div>
+                </div>
+
+                <!-- Conteúdo -->
+                <div class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+                    <div class="text-center space-y-4">
+                        <p class="text-primary-900 dark:text-gray-100">
+                            Tem certeza que deseja excluir a chave Pix ativa?
+                        </p>
+
+                        <!-- Preview da chave que será excluída -->
+                        <div class="bg-primary-50 dark:bg-gray-700 rounded-lg p-4 border border-primary-100 dark:border-gray-600 text-left">
+                            <p class="text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-1">Tipo</p>
+                            <p class="text-primary-900 dark:text-gray-100 font-medium">{{ chave.get_tipo_display }}</p>
+
+                            <p class="text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-1 mt-3">Chave Pix</p>
+                            <p class="text-primary-900 dark:text-gray-100 font-mono break-all">{{ chave.get_valor_formatado }}</p>
+
+                            <p class="text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-1 mt-3">Descrição</p>
+                            <p class="text-primary-900 dark:text-gray-100">{{ chave.descricao|default:"—" }}</p>
+
+                            <p class="text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-1 mt-3">Criado em</p>
+                            <p class="text-primary-900 dark:text-gray-100">{{ chave.criado_em|date:"d/m/Y às H:i" }}</p>
+                        </div>
+
+                        <p class="text-xs text-red-500 dark:text-red-400">
+                            Esta ação não pode ser desfeita. Uma nova chave precisará ser cadastrada.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Footer com ações -->
+                <div class="bg-primary-100 dark:bg-gray-800 px-4 py-4 border-t border-primary-200 dark:border-gray-700 flex flex-col sm:flex-row gap-3 justify-center flex-shrink-0">
+                    <form method="post" class="w-full sm:flex-1">
+                        {% csrf_token %}
+                        <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors text-center">
+                            Sim, Excluir Chave
+                        </button>
+                    </form>
+                    <a href="{% url 'gestao_ru:pix' %}" class="w-full sm:flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-primary-900 dark:text-gray-100 px-6 py-3 rounded-lg text-sm font-medium transition-colors text-center border border-primary-200 dark:border-gray-600">
+                        Cancelar
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</section>
+{% endblock %}

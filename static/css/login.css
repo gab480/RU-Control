@@ -1,0 +1,21 @@
+ input[type="text"], input[type="email"], input[type="password"], input[name="login"] {
+        box-sizing: border-box;
+        width: 100%;
+        height: 2.75rem;
+        border: 2px solid #306bdd;
+        border-radius: .75rem;
+        background: transparent;
+        padding: .75rem 2.75rem .75rem 1rem;
+        color: #1f2937;
+        outline: none;
+    }
+    input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, input[name="login"]:focus {
+        box-shadow: 0 0 0 2px rgb(48 107 221 / .2);
+    }
+    input[type="checkbox"] { accent-color: #306bdd; }
+    .dark input[type="text"], .dark input[type="email"], .dark input[type="password"], .dark input[name="login"] {
+        border-color: #4b5563;
+        color: #f3f4f6;
+        background-color: rgb(75 85 99 / .35);
+    }
+    .dark input::placeholder { color: #9ca3af; }

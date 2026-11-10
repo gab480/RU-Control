@@ -1,0 +1,139 @@
+{% extends 'gestao/nav_bar.html' %}
+
+{% block content %}
+<section class="flex-1 min-h-0 p-4 lg:p-6 lg:ml-16">
+
+    <!-- Header -->
+    <div class="mb-8 lg:mb-10">
+        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+            {% if is_edit %}Editar Chave Pix{% else %}Cadastrar Chave Pix{% endif %}
+        </h1>
+        <p class="text-primary-400 dark:text-gray-500 text-center text-sm mt-2">
+            {% if is_edit %}Atualize os dados da chave Pix ativa{% else %}Cadastre uma nova chave Pix para o RU{% endif %}
+        </p>
+    </div>
+
+    <!-- Formulário -->
+    <div class="flex items-start justify-center min-h-[calc(100vh-250px)] px-2 lg:px-0">
+        <div class="w-full max-w-xl mx-auto">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden flex flex-col">
+
+                <!-- Header do card -->
+                <div class="bg-primary-200 dark:bg-gray-700 px-4 sm:px-6 py-4 flex-shrink-0">
+                    <h2 class="text-white text-lg font-semibold text-center">
+                        {% if is_edit %}Editar Chave Pix{% else %}Nova Chave Pix{% endif %}
+                    </h2>
+                </div>
+
+                <!-- Formulário -->
+                <form method="post" class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+                    {% csrf_token %}
+
+                    <!-- Mensagens de erro globais -->
+                    {% if form.non_field_errors %}
+                    <div class="mb-4 p-3 bg-red-100 dark:bg-red-900 border border-red-300 dark:border-red-700 rounded-lg text-red-700 dark:text-red-300 text-sm">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Tipo da chave -->
+                    <div class="mb-6">
+                        <label for="{{ form.tipo.id_for_label }}" class="block text-xs font-medium text-primary-200 dark:text-gray-500 uppercase tracking-wide mb-2">
+                            {{ form.tipo.label }}
+                        </label>
+                        {{ form.tipo }}
+                        
+                        {% if form.tipo.errors %}
+                     
+                        <p class="mt-1 text-xs text-red-500 dark:text-red-400">{{ form.tipo.errors.0 }}</p>
+                        {% endif %}
+                        {% if form.tipo.help_text %}
+                        <p class="mt-1 text-xs text-primary-400 dark:text-gray-500">{{ form.tipo.help_text }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Valor da chave -->
+                    <div class="mb-6">
+                        <label for="{{ form.valor.id_for_label }}" class="block text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-2">
+                            {{ form.valor.label }}
+                        </label>
+                        {{ form.valor }}
+                        {% if form.valor.errors %}
+                        <p class="mt-1 text-xs text-red-500 dark:text-red-400">{{ form.valor.errors.0 }}</p>
+                        {% endif %}
+                        <p class="mt-1 text-xs text-primary-400 dark:text-gray-500">
+                            Digite apenas números e letras (formatação automática)
+                        </p>
+                    </div>
+
+                    <!-- Descrição -->
+                    <div class="mb-6">
+                        <label for="{{ form.descricao.id_for_label }}" class="block text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-2">
+                            {{ form.descricao.label }}
+                        </label>
+                        {{ form.descricao }}
+                        {% if form.descricao.errors %}
+                        <p class="mt-1 text-xs text-red-500 dark:text-red-400">{{ form.descricao.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Ações -->
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center pt-4 border-t border-primary-100 dark:border-gray-700">
+                        <button type="submit" class="w-full sm:flex-1 bg-primary-200 hover:bg-primary-400 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors text-center">
+                            {% if is_edit %}Salvar Alterações{% else %}Cadastrar Chave{% endif %}
+                        </button>
+                        <a href="{% url 'gestao_ru:pix' %}" class="w-full sm:flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-primary-900 dark:text-gray-100 px-6 py-3 rounded-lg text-sm font-medium transition-colors text-center border border-primary-200 dark:border-gray-600">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<script>
+// Auto-formatacao basica no campo valor
+document.addEventListener('DOMContentLoaded', function() {
+    const valorInput = document.getElementById('{{ form.valor.id_for_label }}');
+    const tipoSelect = document.getElementById('{{ form.tipo.id_for_label }}');
+
+    if (valorInput && tipoSelect) {
+        function formatValue() {
+            const tipo = tipoSelect.value;
+            // Permite letras para email e chave aleatoria, apenas numeros/pontuacao para os demais
+            const allowLetters = ['email', 'aleatoria'].includes(tipo);
+            let value = allowLetters
+                ? valorInput.value.replace(/[^\w@.-]/g, '')  // letras, numeros, @, ., -, _
+                : valorInput.value.replace(/[^\d@.]/g, '');   // apenas numeros, @, .
+
+            if (tipo === 'cnpj' && value.length <= 14) {
+                if (value.length > 12) value = value.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2}).*/, '$1.$2.$3/$4-$5');
+                else if (value.length > 8) value = value.replace(/^(\d{2})(\d{3})(\d{3})(\d{4}).*/, '$1.$2.$3/$4');
+                else if (value.length > 5) value = value.replace(/^(\d{2})(\d{3})(\d{3}).*/, '$1.$2.$3');
+                else if (value.length > 2) value = value.replace(/^(\d{2})(\d{3}).*/, '$1.$2');
+            } else if (tipo === 'cpf' && value.length <= 11) {
+                if (value.length > 9) value = value.replace(/^(\d{3})(\d{3})(\d{3})(\d{2}).*/, '$1.$2.$3-$4');
+                else if (value.length > 6) value = value.replace(/^(\d{3})(\d{3})(\d{3}).*/, '$1.$2.$3');
+                else if (value.length > 3) value = value.replace(/^(\d{3})(\d{3}).*/, '$1.$2');
+            } else if (tipo === 'telefone' && value.length <= 11) {
+                if (value.length > 10) value = value.replace(/^(\d{2})(\d{5})(\d{4}).*/, '($1) $2-$3');
+                else if (value.length > 6) value = value.replace(/^(\d{2})(\d{4})(\d{4}).*/, '($1) $2-$3');
+                else if (value.length > 2) value = value.replace(/^(\d{2})(\d{4}).*/, '($1) $2');
+                else if (value.length > 0) value = value.replace(/^(\d{2}).*/, '($1)');
+            }
+            // email e aleatoria nao formatam
+
+            valorInput.value = value;
+        }
+
+        valorInput.addEventListener('input', formatValue);
+        tipoSelect.addEventListener('change', formatValue);
+    }
+});
+</script>
+{% endblock %}

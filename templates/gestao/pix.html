@@ -1,0 +1,150 @@
+{% extends 'gestao/nav_bar.html' %}
+
+{% block content %}
+<section class="flex-1 min-h-0 p-4 lg:p-6 lg:ml-16">
+
+    <!-- Header -->
+    <div class="mb-8 lg:mb-10">
+        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">Chave Pix do RU</h1>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="mb-6">
+        {% for message in messages %}
+        <div class="p-4 rounded-lg text-sm {% if message.tags == 'success' %}bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 border border-green-300 dark:border-green-700{% elif message.tags == 'error' %}bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-700{% else %}bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if chave %}
+    <!-- Card da Chave Pix Ativa -->
+    <div class="flex items-start justify-center min-h-[calc(100vh-200px)] lg:min-h-[600px] px-2 lg:px-0">
+        <div class="w-full max-w-2xl mx-auto">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden flex flex-col">
+
+                <!-- Header do card -->
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center bg-primary-200 dark:bg-gray-700 px-4 sm:px-6 py-4 flex-shrink-0 text-center sm:text-left">
+                    <h2 class="text-white text-lg md:text-end font-semibold w-full sm:auto">Chave Pix Ativa</h2>
+                    <div class="w-full sm:auto">
+                        <span class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded-full">
+                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            Ativa
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Conteúdo da chave -->
+                <div class="flex-1 min-h-0 flex items-center justify-center p-4 sm:p-6 lg:p-8 overflow-y-auto">
+                    <div class="w-full text-center space-y-6">
+                        <!-- Tipo da chave + Valor da chave (stacked on mobile, side-by-side on desktop) -->
+                        <div class="space-y-4 sm:grid sm:grid-cols-2 sm:gap-6 sm:items-start">
+                            <!-- Tipo da chave -->
+                            <div class="md:translate-y-4">
+                                <label class="block text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-2">Tipo da Chave</label>
+                                <div class="bg-primary-200 dark:bg-gray-700 rounded-lg px-4 py-4">
+                                    <span class="text-lg font-semibold text-primary-100 dark:text-gray-100">{{ chave.get_tipo_display }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Valor da chave -->
+                            <div>
+                                <label class="block text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-2">Chave Pix</label>
+                                <div class="bg-primary-200 dark:bg-gray-700 rounded-lg px-4 py-3 flex items-center justify-center gap-3">
+                                    <code class="text-base sm:text-lg font-mono text-primary-100 dark:text-gray-100 select-all flex-1 text-center break-all" id="pixKey">{{ chave.get_valor_formatado }}</code>
+                                    <button type="button" onclick="copyPixKey()" class="px-3 py-2 text-sm font-medium bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors flex-shrink-0" title="Copiar chave" aria-label="Copiar chave Pix">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <p class="text-xs text-primary-400 dark:text-gray-500 mt-2 text-center">Clique no ícone para copiar</p>
+                            </div>
+                        </div>
+
+                        <!-- Descrição -->
+                        <div>
+                            <label class="block text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-2">Descrição</label>
+                            <div class="bg-primary-200 dark:bg-gray-700 rounded-lg px-4 py-3 text-left">
+                                <p class="text-center text-primary-100 dark:text-gray-300">{{ chave.descricao }}</p>
+                            </div>
+                        </div>
+
+                        <!-- Última atualização -->
+                        <div class="pt-4 border-t border-primary-200 dark:border-gray-700 space-y-1">
+                            <p class="text-xs text-primary-400 dark:text-gray-500">
+                                Última atualização: <span class="font-medium">{{ chave.atualizado_em|date:"d/m/Y às H:i" }}</span>
+                            </p>
+                            {% if chave.criado_por %}
+                            <p class="text-xs text-primary-400 dark:text-gray-500">
+                                Atualizado por: <span class="font-medium">{{ chave.criado_por.name }}</span>
+                            </p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Ações -->
+                        <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                            <a href="{% url 'gestao_ru:pix_edit' %}" class="w-full sm:flex-1 sm:max-w-xs bg-primary-200 hover:bg-primary-400 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors text-center">
+                                Editar Chave
+                            </a>
+                            <a href="{% url 'gestao_ru:pix_delete' %}" class="w-full sm:flex-1 sm:max-w-xs bg-red-100 dark:bg-red-900 hover:bg-red-200 dark:hover:bg-red-800 text-red-700 dark:text-red-300 px-6 py-3 rounded-lg text-sm font-medium transition-colors text-center border border-red-200 dark:border-red-700">
+                                Excluir Chave
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+               
+
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Estado vazio - sem chave cadastrada -->
+    <div class="flex items-center justify-center min-h-[calc(100vh-200px)] px-2 lg:px-0">
+        <div class="w-full max-w-xl mx-auto text-center">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 p-8 sm:p-12">
+                <div class="w-16 h-16 mx-auto mb-6 bg-primary-100 dark:bg-primary-900 rounded-full flex items-center justify-center">
+                    <svg class="w-8 h-8 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h2 class="text-xl lg:text-2xl font-semibold text-primary-900 dark:text-gray-100 mb-3">Nenhuma chave Pix cadastrada</h2>
+                <p class="text-primary-400 dark:text-gray-500 mb-6 max-w-md mx-auto">
+                    Cadastre a primeira chave Pix para o RU. Ela ficará ativa automaticamente.
+                </p>
+                <a href="{% url 'gestao_ru:pix_upload' %}" class="inline-block bg-primary-200 hover:bg-primary-400 text-white px-8 py-3 rounded-lg text-sm font-medium transition-colors">
+                    Cadastrar Chave Pix
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Toast de cópia (hidden por padrão) -->
+    <div id="copyToast" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:right-6 sm:bottom-6 bg-green-500 text-white px-4 py-3 rounded-lg shadow-lg text-sm font-medium transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none z-50">
+        Chave copiada para a área de transferência!
+    </div>
+
+</section>
+
+<script>
+function copyPixKey() {
+    const keyText = document.getElementById('pixKey').textContent.trim();
+    navigator.clipboard.writeText(keyText).then(() => {
+        const toast = document.getElementById('copyToast');
+        toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        setTimeout(() => {
+            toast.classList.add('translate-y-20', 'opacity-0');
+            toast.classList.remove('translate-y-0', 'opacity-100');
+        }, 3000);
+    });
+}
+</script>
+{% endblock %}

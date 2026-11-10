@@ -1,0 +1,128 @@
+{% extends "account/base_entrance.html" %}
+{% load allauth i18n %}
+{% load static %}
+{% load socialaccount %}
+
+
+{% block head_title %}
+    {% trans "Signup" %}
+{% endblock head_title %}
+
+
+
+{% block content %}
+
+    <body class="min-h-screen bg-primary-100 dark:bg-zinc-900 transition-colors duration-300">
+    <main class="relative flex min-h-screen flex-col lg:flex-row">
+        <!-- Controle de tema -->
+        <div class="absolute right-4 top-4 z-10">
+            <button id="theme" type="button"
+                    aria-label="Alternar tema claro/escuro"
+                    class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-primary-200 bg-white text-xl text-primary-200 shadow-lg transition hover:bg-primary-200 hover:text-white dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
+                <i class="bi bi-brightness-high-fill dark:hidden" aria-hidden="true"></i>
+                <i class="bi bi-moon-stars-fill hidden dark:block" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <!-- Área de identidade visual -->
+        <section class="flex w-full items-center justify-center bg-primary-100 px-6 py-12 dark:bg-zinc-800 lg:min-h-screen lg:dark:border-r-4 lg:dark:border-primary-200 lg:w-1/2">
+            <img src="{% static 'img/MODELO.png' %}"
+                 alt="RU Control — Beta Version"
+                 class="h-auto max-h-[42vh] w-full max-w-3xl object-contain lg:max-h-[80vh]">
+        </section>
+
+
+        <section class="flex w-full flex-1 items-center justify-center px-5 pb-12 pt-4 lg:min-h-screen lg:w-1/2 lg:px-12 lg:py-16">
+            <div class="w-full max-w-md rounded-2xl border-2 border-primary-200 bg-white/90 p-6 shadow-xl backdrop-blur-lg dark:border-gray-600 dark:bg-zinc-800/90 sm:p-9">
+                <header class="mb-8 text-center">
+                    <h1 class="text-3xl font-bold text-primary-200 dark:text-gray-100">{% trans "Cadastrar-se" %}</h1>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Acesse sua conta RU Control</p>
+                </header>
+
+    {% if form.non_field_errors %}
+        <div role="alert" class="mb-5 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
+            {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+        {% if messages %}
+            <div class="mb-5 space-y-2" aria-live="polite">
+                {% for message in messages %}
+                    <p class="rounded-lg border p-3 text-sm
+                        {% if message.tags == 'error' %}border-red-300 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300
+                        {% else %}border-blue-200 bg-blue-50 text-blue-800 dark:bg-blue-950/40 dark:text-blue-200{% endif %}">
+                        {{ message }}
+                    </p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+    
+
+    {% setvar link %}
+        <a href="{{ login_url }}">
+        {% endsetvar %}
+        {% setvar end_link %}
+        </a>
+    {% endsetvar %}
+
+   
+    {% if PASSKEY_SIGNUP_ENABLED %}
+        {% element hr %}
+        {% endelement %}
+        {% element button href=signup_by_passkey_url tags="prominent,signup,outline,primary" %}
+            {% trans "Sign up using a passkey" %}
+        {% endelement %}
+    {% endif %}
+  
+
+    {% if not SOCIALACCOUNT_ONLY %}
+        {% url 'account_signup' as action_url %}
+        {% element form form=form method="post" action=action_url tags="entrance,signup" %}
+            {% slot body %}
+                {% csrf_token %}
+                {% element fields form=form unlabeled=True %}
+                {% endelement %}
+                {{ redirect_field }}
+            {% endslot %}
+            {% slot actions %}
+
+            <div class="translate-y-2 flex h-12 w-full items-center justify-center rounded-xl border-2 border-primary-200 bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:ring-offset-2">
+                {% element button tags="prominent,signup" type="submit" %}
+                    {% trans "Sign Up" %}
+                {% endelement %}
+            </div>
+            {% endslot %}
+        {% endelement %}
+    {% endif %}
+
+    
+    
+    
+    
+    {% if SOCIALACCOUNT_ENABLED %}
+       <a href="{% provider_login_url 'google' %}" class="font-semibold text-primary-200">    
+            <div class="translate-y-2 mt-4 flex h-12 w-full items-center justify-center rounded-xl border-2 border-primary-200 bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:ring-offset-2">
+                <!-- {% include "socialaccount/snippets/login.html"  %} -->
+                
+                {% trans "Entrar com email institucional" %}
+                <i class="fa-brands fa-google  ml-3"></i>
+        </div>
+    {% endif %}
+ 
+    {{link}}
+        <div class="translate-y-2  mt-4 flex h-12 w-full items-center justify-center rounded-xl border-2 border-primary-200 bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:ring-offset-2">
+            {% trans "Caso você já tenha conta existeste, faça login" %}
+        </div>
+    {{end_link}}
+
+    
+    
+
+    <script src="{% static 'js/main.js' %}" defer></script>
+        </section>
+    </main>
+</body>
+{% endblock content %}

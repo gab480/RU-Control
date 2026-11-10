@@ -1,32 +1,14 @@
-"""
-URL configuration for ru_control_app project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from gestao_ru import views
-from django.views.generic import RedirectView
+from alunos import views
+from django.views.generic import RedirectView 
+
 
 urlpatterns = [
-    #path('admin/', admin.site.urls),
-    path('home/', views.home, name='home'),
-    path('hours', views.hours, name='hours'),
-    path('pix', views.pix, name='pix'),
-    path('lunch', views.lunch, name='lunch'),
-    path('dinner,', views.dinner, name='dinner'),
-    path('login', views.login, name='login'),
-    path('register', views.register, name='register'),
-    path('', RedirectView.as_view(url='/home/'), name='index'),
+    path('admin/', admin.site.urls),
+    path('gestao/', include('gestao_ru.urls')),
+    path('', RedirectView.as_view(url='/gestao/home/'), name='index'),
+    path('accounts/', include('allauth.urls')),
+    path('alunos/', include('alunos.urls')),
 ]

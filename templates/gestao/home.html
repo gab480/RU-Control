@@ -1,0 +1,25 @@
+{% extends 'gestao/nav_bar.html' %}
+
+{% block content %}
+<!-- Grid container: ocupa espaço disponível no flex pai -->
+<section class="lg:ml-20 flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-4 gap-6 p-6">
+
+    <!-- Header inline (sem main/header extra) -->
+    <div class="translate-y-5 col-span-full">
+        <h1 class="text-primary-200 dark:text-gray-500 text-3xl font-semibold mb-6 text-center">Informações</h1>
+    </div>
+
+    <!-- Graphic div -->
+    <div class="bg-primary-200 dark:bg-gray-500 rounded-xl h-56 sm:h-64 md:min-w-56 md:min-h-72 lg:h-72 xl:h-80 xl:col-span-4"></div>
+
+    <!-- Information div 1 -->
+    <div class="bg-primary-200 dark:bg-gray-500 rounded-xl h-56 sm:h-64 md:min-w-56 md:min-h-72 lg:h-72"></div>
+
+    <!-- Information div 2 -->
+    <div class="bg-primary-200 dark:bg-gray-500 rounded-xl h-56 sm:h-64 md:min-w-56 md:min-h-72 lg:h-72"></div>
+
+    <!-- Information div 3 -->
+    <div class="bg-primary-200 dark:bg-gray-500 rounded-xl h-56 sm:h-64 md:min-w-56 md:min-h-72 lg:h-72 xl:col-span-2"></div>
+
+</section>
+{% endblock %}
