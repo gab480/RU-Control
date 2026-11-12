@@ -1,0 +1,113 @@
+{% extends 'alunos/navbar.html' %}
+
+{% block content %}
+<section class="flex-1 min-h-0 lg:min-h-[630px] p-4 lg:p-6 transition-all mt-6 lg:ml-16">
+    <!-- Container principal com altura controlada alinhada ao navbar -->
+    <div class="flex flex-col h-full max-h-[630px] overflow-hidden">
+
+        <!-- Chave PIX - Área flexível que preenche o espaço -->
+        <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div class="w-full max-w-[680px] mx-auto flex-1 min-h-0">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden flex-1 flex flex-col min-h-0">
+
+                    <!-- Header do card -->
+                    <header class="flex justify-center items-center sm:gap-4 bg-primary-200 dark:bg-gray-700 px-4 py-4 flex-shrink-0">
+                        <h2 class="text-white text-center text-lg md:text-xl font-semibold w-full flex items-center justify-center gap-4">Chave Pix Ativa
+                            <span class="flex items-center justify-center px-4 py-2 text-sm font-medium bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded-full">
+                                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                                Ativa
+                            </span>
+                        </h2>
+                    </header>
+
+                    <!-- Conteúdo da chave -->
+                    <div class="flex-1 min-h-0 flex items-center justify-center p-4 sm:p-6 lg:p-8 overflow-y-auto">
+                        <div class="w-full text-center space-y-6">
+                            <!-- Tipo da chave + Valor da chave (stacked on mobile, side-by-side on desktop) -->
+                            <div class="space-y-4 sm:grid sm:grid-cols-2 sm:gap-6 md:items-center">
+                                <!-- Tipo da chave -->
+                                <div>
+                                    <label class="block text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-2">Tipo da Chave</label>
+                                    <div class="bg-primary-200 dark:bg-gray-700 rounded-lg px-4 h-20 items-center flex justify-center">
+                                        <span class="text-lg font-semibold text-primary-100 dark:text-gray-100">Chave aleatória</span>
+                                    </div>
+                                </div>
+
+                                <!-- Valor da chave -->
+                                <div>
+                                    <label class="block text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-2">Chave Pix</label>
+                                    <div class="bg-primary-200 dark:bg-gray-700 rounded-lg px-4 py-3 flex items-center justify-center gap-3">
+                                        <code class="text-base sm:text-lg font-mono text-primary-100 dark:text-gray-100 select-all flex-1 text-center break-all" id="pixKey">2313121351541dfvdfbrfg</code>
+                                        <button type="button" onclick="copyPixKey()" class="px-3 py-2 text-sm font-medium bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors flex-shrink-0" title="Copiar chave" aria-label="Copiar chave Pix">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <p class="text-xs text-primary-400 dark:text-gray-500 text-center">Clique no ícone para copiar</p>
+                                </div>
+                            </div>
+
+                            <!-- Descrição -->
+                            <div>
+                                <label class="block text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-2">Descrição</label>
+                                <div class="bg-primary-200 dark:bg-gray-700 rounded-lg px-4 py-3 text-left">
+                                    <p class="text-center text-primary-100 dark:text-gray-300">Chave institucional do RU Campus Caraúbas</p>
+                                </div>
+                            </div>
+
+                            <!-- Última atualização -->
+                            <div class="pt-4 border-t border-primary-200 dark:border-gray-700 space-y-1">
+                                <p class="text-xs text-primary-400 dark:text-gray-500">
+                                    Última atualização: <span class="font-medium">10/11/2026 às 20:30</span>
+                                </p>
+                            </div>
+
+                            <!-- Ações -->
+                            <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                                <a href="{% url 'alunos:home' %}" class="w-full sm:flex-1 sm:max-w-xs bg-primary-200 hover:bg-primary-400 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors text-center">
+                                    Voltar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Botão Sair - Altura fixa alinhada com itens do navbar -->
+        <div class="flex-shrink-0 mt-4">
+            {% include 'alunos/sair.html' %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyPixKey() {
+    const keyText = document.getElementById('pixKey').textContent.trim();
+    navigator.clipboard.writeText(keyText).then(() => {
+        const toast = document.getElementById('copyToast');
+        toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        setTimeout(() => {
+            toast.classList.add('translate-y-20', 'opacity-0');
+            toast.classList.remove('translate-y-0', 'opacity-100');
+        }, 3000);
+    });
+}
+</script>
+{% endblock %}
+
+{% block logo %}
+<!-- Toast de cópia (hidden por padrão) -->
+<div id="copyToast" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:right-6 sm:bottom-6 md:bottom-6 md:right-6 bg-green-500 text-white px-4 py-3 rounded-lg shadow-lg text-sm font-medium transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none z-50">
+    Chave copiada para a área de transferência!
+</div>
+{% endblock %}

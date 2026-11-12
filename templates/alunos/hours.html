@@ -1,18 +1,97 @@
 {% extends 'alunos/navbar.html' %}
 
-{% block content %}
-<section class="flex-1 min-h-0 p-4 lg:p-6 transition-all mt-6">
+{% block title %}
+    <div class="flex-shrink-0">
+        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+            Horários
+        </h1>
+    </div>
+{% endblock %}
 
-    <div class="bg-primary-200 w-full h-[calc(100vh-400px)] lg:mx-10 lg:w-full h-96 justify-center items-center rounded-xl mb-10 md:w-[680px] dark:bg-gray-500">
-        <header class="bg-primary-400 border-sky-900 dark:bg-gray-700 dark:border-gray-800 border-2 rounded-xl h-16 z-10">
-            <h2 class="text-center text-white translate-y-4 font-semibold text-lg">Horário semanal</h2>
-        </header>
+{% block content %}
+<section class="flex-1 min-h-0 lg:min-h-[630px] p-4 lg:p-6 transition-all mt-6 lg:ml-16">
+    <!-- Container principal com altura controlada alinhada ao navbar -->
+    <div class="flex flex-col h-full max-h-[630px] overflow-hidden">
+
+        {% if horarios %}
+        <!-- Horários da Semana - Área flexível que preenche o espaço -->
+        <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div class="w-full max-w-[680px] mx-auto flex-1 min-h-0">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden flex-1 flex flex-col min-h-0">
+
+                    <!-- Header tabela -->
+                    <div class="bg-primary-200 dark:bg-gray-700 px-4 lg:px-6 py-3 lg:py-4 flex-shrink-0">
+                        <h2 class="text-white text-base lg:text-lg font-semibold text-center">Horários da Semana</h2>
+                    </div>
+
+                    <!-- Corpo com scroll -->
+                    <div class="overflow-y-auto overflow-x-auto flex-1 min-h-0">
+                        <table class="w-full table-auto">
+                            <thead>
+                                <tr class="bg-primary-100 dark:bg-gray-600 text-primary-900 dark:text-gray-100 border-b border-primary-200 dark:border-gray-600 sticky top-0 z-10">
+                                    <th class="px-4 lg:px-6 py-3 text-left font-semibold whitespace-nowrap">Dia da Semana</th>
+                                    <th class="px-4 lg:px-6 py-3 text-center font-semibold whitespace-nowrap">Almoço</th>
+                                    <th class="px-4 lg:px-6 py-3 text-center font-semibold whitespace-nowrap">Jantar</th>
+                                    <th class="px-4 lg:px-6 py-3 text-center font-semibold whitespace-nowrap">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-primary-100 dark:divide-gray-700">
+                                {% for h in horarios %}
+                                <tr class="hover:bg-primary-100 dark:hover:bg-gray-700 transition-colors min-h-[3rem]">
+                                    <td class="px-4 lg:px-6 py-3 font-medium text-primary-900 dark:text-gray-100 whitespace-nowrap">
+                                        {{ h.get_dia_semana_display }}
+                                    </td>
+                                    <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ h.get_almoco_display }}</td>
+                                    <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ h.get_jantar_display }}</td>
+                                    <td class="px-4 lg:px-6 py-3 text-center">
+                                        <span class="inline-flex items-center justify-center px-3 py-1 text-xs font-medium
+                                            {% if h.status == 'aberto' %}bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300
+                                            {% elif h.status == 'apenas_almoco' %}bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300
+                                            {% elif h.status == 'apenas_jantar' %}bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300
+                                            {% else %}bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300{% endif %}
+                                            rounded-full">
+                                            {{ h.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td class="px-6 py-8 text-center text-primary-400 dark:text-gray-500" colspan="5">Nenhum dia configurado</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="bg-primary-50 dark:bg-gray-800 px-4 lg:px-6 py-3 lg:py-4 border-t border-primary-200 dark:border-gray-700 flex justify-between items-center flex-shrink-0">
+                        <span class="text-sm text-primary-600 dark:text-gray-400">{{ horarios|length }} dias configurados</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Estado vazio -->
+        <div class="flex-1 min-h-0 flex items-center justify-center">
+            <div class="w-full max-w-[680px] mx-auto text-center text-primary-400 dark:text-gray-500">
+                <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <p class="text-lg">Nenhum horário configurado</p>
+                <p class="text-sm mt-1">Configure os horários de funcionamento da semana</p>
+                <a href="{% url 'gestao_ru:hours_upload' %}" class="mt-6 inline-block bg-primary-200 hover:bg-primary-400 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors">
+                    Configurar Horários
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Botão Sair - Altura fixa alinhada com itens do navbar -->
+        <div class="flex-shrink-0 mt-4">
+            {% include 'alunos/sair.html' %}
+        </div>
 
     </div>
+</section>
 
-
-
-    {% include 'alunos/sair.html' %}
-
-</section>    
 {% endblock %}

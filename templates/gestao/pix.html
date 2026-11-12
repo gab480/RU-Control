@@ -1,12 +1,16 @@
 {% extends 'gestao/nav_bar.html' %}
 
-{% block content %}
-<section class="flex-1 min-h-0 p-4 lg:p-6 lg:ml-16">
-
-    <!-- Header -->
-    <div class="mb-8">
-        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">Chave Pix do RU</h1>
+{% block title %}
+    <div class="flex flex-col justify-center mb-2">
+        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+            Chave pix do RU
+        </h1>
     </div>
+{% endblock %}
+
+
+{% block content %}
+<section class="flex-1 min-h-0 p-4 items-center justify-center">
 
     <!-- Messages -->
     {% if messages %}
@@ -21,33 +25,36 @@
 
     {% if chave %}
     <!-- Card da Chave Pix Ativa -->
-    <div class="flex items-start justify-center min-h-[calc(100vh-200px)] lg:min-h-[600px] px-2 lg:px-0">
+    <div class="flex items-start justify-center h-auto">
         <div class="w-full max-w-2xl mx-auto">
             <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden flex flex-col">
 
-                <!-- Header do card -->
-                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center bg-primary-200 dark:bg-gray-700 px-4 sm:px-6 py-4 flex-shrink-0 text-center sm:text-left">
-                    <h2 class="text-white text-lg md:text-end font-semibold w-full sm:auto">Chave Pix Ativa</h2>
-                    <div class="w-full sm:auto">
-                        <span class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded-full">
-                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                 <!-- Header do card -->
+                    <header class="flex justify-center items-center  sm:gap-4 bg-primary-200 dark:bg-gray-700 px-4  py-4  ">
+                       
+                        <h2 class="text-white text-center text-lg md:text-xl font-semibold w-full flex items-center justify-center gap-4">Chave Pix Ativa
+                            
+                      
+                            <span class="flex items-center justify-center px-4 py-2 text-sm font-medium bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded-full">
+                                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                            </svg>
-                            Ativa
-                        </span>
-                    </div>
-                </div>
+                                </svg>
+                                Ativa
+                            </span>
+                            </h2>
+                        
+                    </header>
 
                 <!-- Conteúdo da chave -->
-                <div class="flex-1 min-h-0 flex items-center justify-center p-4 sm:p-6 lg:p-8 overflow-y-auto">
-                    <div class="w-full text-center space-y-6">
-                        <!-- Tipo da chave + Valor da chave (stacked on mobile, side-by-side on desktop) -->
-                        <div class="space-y-4 sm:grid sm:grid-cols-2 sm:gap-6 sm:items-start">
-                            <!-- Tipo da chave -->
-                            <div class="md:translate-y-4">
-                                <label class="block text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-2">Tipo da Chave</label>
-                                <div class="bg-primary-200 dark:bg-gray-700 rounded-lg px-4 py-4">
-                                    <span class="text-lg font-semibold text-primary-100 dark:text-gray-100">{{ chave.get_tipo_display }}</span>
+                    <div class="flex-1 min-h-0 flex items-center justify-center p-4 sm:p-6 lg:p-8 overflow-y-auto">
+                        <div class="w-full text-center space-y-6">
+                            <!-- Tipo da chave + Valor da chave (stacked on mobile, side-by-side on desktop) -->
+                            <div class="space-y-4 sm:grid sm:grid-cols-2 sm:gap-6 sm:items-start md:items-start">
+                                <!-- Tipo da chave -->
+                                <div class="translate-y-4">
+                                    <label class="block text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-2">Tipo da Chave</label>
+                                    <div class="bg-primary-200 dark:bg-gray-700 rounded-lg px-4 h-20 items-center flex justify-center">
+                                    <span class="text-lg font-semibold text-primary-100 dark:text-gray-100 p-4">{{ chave.get_tipo_display }}</span>
                                 </div>
                             </div>
 

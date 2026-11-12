@@ -1,16 +1,19 @@
 {% extends 'gestao/nav_bar.html' %}
 
-{% block content %}
-<section class="flex-1 min-h-0 p-4 lg:p-6 lg:ml-16">
-
-    <!-- Header -->
-    <div class="mb-8 lg:mb-10">
+{% block title %}
+<!-- Header -->
+    <div class="flex flex-col justify-center mb-2">
         <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">Excluir Chave Pix</h1>
         <p class="text-primary-400 dark:text-gray-500 text-center text-sm mt-2">Confirme a exclusão da chave ativa</p>
     </div>
+{% endblock %}
+
+{% block content %}
+<section class="flex-1 min-h-0 p-4 lg:p-6 items-center">
+  
 
     <!-- Card de confirmação -->
-    <div class="flex items-start justify-center min-h-[calc(100vh-250px)] px-2 lg:px-0">
+    <div class="flex items-center justify-center min-h-[calc(100vh-250px)] px-2 lg:px-0">
         <div class="w-full max-w-xl mx-auto">
             <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden flex flex-col">
 

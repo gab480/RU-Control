@@ -1,9 +1,7 @@
 {% extends 'gestao/nav_bar.html' %}
 
-{% block content %}
-  <section class="lg:ml-16 flex-1 min-h-0 p-4 lg:p-6">
-      <!-- Header -->
-      <div class="mb-6">
+{% block title %}
+    <div class="flex flex-col justify-center mb-2">
           {% if horarios %}
               <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
                   Horários de Funcionamento
@@ -19,6 +17,10 @@
               <p class="text-center text-primary-400 dark:text-gray-500 mt-2">Nenhum horário configurado</p>
           {% endif %}
       </div>
+{% endblock %}
+
+{% block content %}
+  <section class="lg:ml-1 flex-1 min-h-0 p-4 lg:p-6">
 
       {% if messages %}
       <div class="mb-6">
@@ -30,14 +32,16 @@
       </div>
       {% endif %}
 
+      
+
       {% if horarios %}
-      <!-- Tabela -->
-      <div class="overflow-x-auto">
+    <!-- Tabela -->
+    <div class="overflow-x-auto">
           <div class="inline-block w-full max-w-4xl lg:max-w-full mx-auto">
-              <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden h-[calc(100vh-280px)] lg:h-[600px] flex flex-col">
+              <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden lg:h-[600px] flex flex-col">
 
                   <!-- Header tabela -->
-                  <div class="bg-primary-200 dark:bg-gray-500 px-4 lg:px-6 py-3 lg:py-4 flex-shrink-0">
+                  <div class="bg-primary-200 dark:bg-gray-700 px-4 lg:px-6 py-3 lg:py-4 flex-shrink-0">
                       <h2 class="text-white text-base lg:text-lg font-semibold text-center">Horários da Semana</h2>
                   </div>
 
@@ -45,7 +49,7 @@
                   <div class="overflow-y-auto overflow-x-auto flex-1 min-h-0">
                       <table class="w-full table-auto">
                           <thead>
-                              <tr class="bg-primary-100 dark:bg-gray-700 text-primary-900 dark:text-gray-100 border-b border-primary-200 dark:border-gray-600 sticky top-0 z-10">
+                              <tr class="bg-primary-100 dark:bg-gray-600 text-primary-900 dark:text-gray-100 border-b border-primary-200 dark:border-gray-600 sticky top-0 z-10">
                                   <th class="px-4 lg:px-6 py-3 text-left font-semibold whitespace-nowrap">Dia da Semana</th>
                                   <th class="px-4 lg:px-6 py-3 text-center font-semibold whitespace-nowrap">Almoço</th>
                                   <th class="px-4 lg:px-6 py-3 text-center font-semibold whitespace-nowrap">Jantar</th>
@@ -93,7 +97,6 @@
                               {% endfor %}
                           </tbody>
                       </table>
-                  </div>
 
                   <!-- Footer -->
                   <div class="bg-primary-50 dark:bg-gray-800 px-4 lg:px-6 py-3 lg:py-4 border-t border-primary-200 dark:border-gray-700 flex justify-between items-center flex-shrink-0">

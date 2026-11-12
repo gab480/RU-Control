@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'usuarios',
     'previsao',
     'gestao_ru',
+    'alunos',
     'widget_tweaks',
     'allauth',
     'django.contrib.sites',

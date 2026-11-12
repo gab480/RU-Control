@@ -1,11 +1,10 @@
 {% extends 'gestao/nav_bar.html' %}
 
-{% block content %}
-  <section class="flex-1 min-h-0 p-4 lg:p-6">
-      <!-- Header -->
-      <div class="mb-6">
+{% block title %}
+<!-- Header -->
+      <div class="flex flex-col justify-center mb-2">
           <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
-              {% if is_edit %}Editar Cardápio de Jantar{% else %}Importar Planilha de Jantar{% endif %}
+            Importar planilha de jantar
           </h1>
           <p class="text-center text-primary-400 dark:text-gray-500 mt-2 text-sm">
               {% if is_edit %}
@@ -15,7 +14,11 @@
               {% endif %}
           </p>
       </div>
+{% endblock %}
 
+{% block content %}
+  <section class="flex-1 min-h-0 p-4 lg:p-6">
+      
       <!-- Messages -->
       {% if messages %}
       <div class="mb-6">

@@ -1,11 +1,10 @@
 {% extends 'gestao/nav_bar.html' %}
 
-{% block content %}
-  <section class="flex-1 min-h-0 p-4 lg:p-6">
-      <!-- Header -->
-      <div class="mb-6">
+{% block title %}
+<!-- Header -->
+      <div class="flex flex-col justify-center mb-2">
           <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
-              {% if is_edit %}Editar Cardápio de Almoço{% else %}Importar Planilha de Almoço{% endif %}
+            Importar planilha de almoço
           </h1>
           <p class="text-center text-primary-400 dark:text-gray-500 mt-2 text-sm">
               {% if is_edit %}
@@ -15,6 +14,11 @@
               {% endif %}
           </p>
       </div>
+{% endblock %}
+
+{% block content %}
+  <section class="flex-1 min-h-0 p-4 lg:p-6">
+      
 
       <!-- Messages -->
       {% if messages %}
@@ -30,7 +34,7 @@
 
       <!-- Cardápio atual (se editando) -->
       {% if cardapio and is_edit %}
-      <div class="mb-6 p-4 bg-primary-50 dark:bg-gray-800 border border-primary-200 dark:border-gray-700 rounded-xl">
+      <div class="mb-6 mt-4 p-4 bg-primary-50 dark:bg-gray-800 border border-primary-200 dark:border-gray-700 rounded-xl">
           <h3 class="text-primary-900 dark:text-gray-100 font-semibold mb-2">Cardápio Atual</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
               <div>
@@ -59,7 +63,7 @@
 
               <!-- Arquivo -->
               <div class="mb-6">
-                  <label class="block text-primary-900 dark:text-gray-100 font-medium mb-2">
+                  <label class="block text-white text-center dark:text-gray-100 font-medium mb-2">
                       Planilha do Cardápio <span class="text-red-500">*</span>
                   </label>
                   <div class="border-2 border-dashed border-primary-200 dark:border-gray-700 rounded-xl p-8 text-center hover:border-primary-400 dark:hover:border-primary-500 transition-colors relative" id="dropzone">
