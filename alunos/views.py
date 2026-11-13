@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.shortcuts import render, redirect
 from django.utils import timezone
 from django.contrib.auth.decorators import login_required
-from gestao_ru.models import CardapioAlmoco, CardapioJantar, HorarioFuncionamento
+from gestao_ru.models import CardapioAlmoco, CardapioJantar, HorarioFuncionamento, ChavePix
 from gestao_ru.views import ler_planilha_almoco, ler_planilha_jantar
 from .models import Carteira
 
@@ -111,8 +111,16 @@ def hours(request):
         return render(request, 'alunos/hours.html', context)
 
 
+@login_required
 def fazer_pix(request):
-    return render(request, 'alunos/fazer_pix.html')
+    """Exibe a chave PIX ativa para pagamento antecipado"""
+    pix = ChavePix.get_chave_ativa()
+
+    context = {
+        'pix': pix,
+        'current_page': 'fazer_pix',
+    }
+    return render(request, 'alunos/fazer_pix.html', context)
 
 @login_required
 def upload_carteira(request):

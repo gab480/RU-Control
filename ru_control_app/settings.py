@@ -61,6 +61,8 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
 
+    # Middleware personalizado: separa acesso /gestao/ (staff) vs /alunos/ (não-staff)
+    'usuarios.middleware.UsuarioAcessoMiddleware',
 ]
 
 ROOT_URLCONF = 'ru_control_app.urls'
@@ -105,6 +107,12 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
+
+# Adapter personalizado para restringir login social a @alunos.ufersa.edu.br
+SOCIALACCOUNT_ADAPTER = 'usuarios.adapters.UFERSASocialAccountAdapter'
+
+# Adapter personalizado para cadastro/login local (equipe RU -> is_staff=True)
+ACCOUNT_ADAPTER = 'usuarios.adapters.UFERSAAccountAdapter'
 
 
 WSGI_APPLICATION = 'ru_control_app.wsgi.application'

@@ -82,8 +82,8 @@
         {% url 'account_signup' as action_url %}
         {% element form form=form method="post" action=action_url tags="entrance,signup" %}
             {% slot body %}
-                {% csrf_token %}
-                {% element fields form=form unlabeled=True %}
+                {% csrf_token %}                
+                {% element fields form=form unlabeled=True %}           
                 {% endelement %}
                 {{ redirect_field }}
             {% endslot %}
@@ -117,10 +117,7 @@
             {% trans "Caso você já tenha conta existeste, faça login" %}
         </div>
     {{end_link}}
-
     
-    
-
     <script src="{% static 'js/main.js' %}" defer></script>
         </section>
     </main>

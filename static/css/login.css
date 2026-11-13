@@ -5,7 +5,7 @@
         border: 2px solid #306bdd;
         border-radius: .75rem;
         background: transparent;
-        padding: .75rem 2.75rem .75rem 1rem;
+        padding: .75rem 3rem .75rem 2.75rem;
         color: #1f2937;
         outline: none;
     }
@@ -19,3 +19,11 @@
         background-color: rgb(75 85 99 / .35);
     }
     .dark input::placeholder { color: #9ca3af; }
+
+    /* Ajuste para inputs com ícone à esquerda (user/lock) */
+    .relative input[type="text"],
+    .relative input[type="email"],
+    .relative input[type="password"],
+    .relative input[name="login"] {
+        padding-left: 2.75rem;
+    }

@@ -1,10 +1,19 @@
 {% extends 'alunos/navbar.html' %}
 
+{% block title %}
+    <div class="flex-shrink-0">
+        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+            Pagamento PIX
+        </h1>
+    </div>
+{% endblock %}
+
 {% block content %}
 <section class="flex-1 min-h-0 lg:min-h-[630px] p-4 lg:p-6 transition-all mt-6 lg:ml-16">
     <!-- Container principal com altura controlada alinhada ao navbar -->
     <div class="flex flex-col h-full max-h-[630px] overflow-hidden">
 
+        {% if pix %}
         <!-- Chave PIX - Área flexível que preenche o espaço -->
         <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
             <div class="w-full max-w-[680px] mx-auto flex-1 min-h-0">
@@ -31,7 +40,7 @@
                                 <div>
                                     <label class="block text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-2">Tipo da Chave</label>
                                     <div class="bg-primary-200 dark:bg-gray-700 rounded-lg px-4 h-20 items-center flex justify-center">
-                                        <span class="text-lg font-semibold text-primary-100 dark:text-gray-100">Chave aleatória</span>
+                                        <span class="text-lg font-semibold text-primary-100 dark:text-gray-100">{{ pix.get_tipo_display }}</span>
                                     </div>
                                 </div>
 
@@ -39,7 +48,7 @@
                                 <div>
                                     <label class="block text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-2">Chave Pix</label>
                                     <div class="bg-primary-200 dark:bg-gray-700 rounded-lg px-4 py-3 flex items-center justify-center gap-3">
-                                        <code class="text-base sm:text-lg font-mono text-primary-100 dark:text-gray-100 select-all flex-1 text-center break-all" id="pixKey">2313121351541dfvdfbrfg</code>
+                                        <code class="text-base sm:text-lg font-mono text-primary-100 dark:text-gray-100 select-all flex-1 text-center break-all" id="pixKey">{{ pix.get_valor_formatado }}</code>
                                         <button type="button" onclick="copyPixKey()" class="px-3 py-2 text-sm font-medium bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors flex-shrink-0" title="Copiar chave" aria-label="Copiar chave Pix">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
@@ -54,14 +63,14 @@
                             <div>
                                 <label class="block text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-2">Descrição</label>
                                 <div class="bg-primary-200 dark:bg-gray-700 rounded-lg px-4 py-3 text-left">
-                                    <p class="text-center text-primary-100 dark:text-gray-300">Chave institucional do RU Campus Caraúbas</p>
+                                    <p class="text-center text-primary-100 dark:text-gray-300">{{ pix.descricao|default:"Chave institucional do RU Campus Caraúbas" }}</p>
                                 </div>
                             </div>
 
                             <!-- Última atualização -->
                             <div class="pt-4 border-t border-primary-200 dark:border-gray-700 space-y-1">
                                 <p class="text-xs text-primary-400 dark:text-gray-500">
-                                    Última atualização: <span class="font-medium">10/11/2026 às 20:30</span>
+                                    Última atualização: <span class="font-medium">{{ pix.atualizado_em|date:"d/m/Y \à\s H:i" }}</span>
                                 </p>
                             </div>
 
@@ -77,6 +86,23 @@
                 </div>
             </div>
         </div>
+        {% else %}
+        <!-- Estado vazio - sem chave PIX configurada -->
+        <div class="flex-1 min-h-0 flex items-center justify-center">
+            <div class="w-full max-w-[680px] mx-auto text-center p-8">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 p-8">
+                    <svg class="w-16 h-16 mx-auto mb-4 text-primary-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                    <h3 class="text-primary-900 dark:text-gray-100 text-xl font-semibold mb-2">Nenhuma chave PIX configurada</h3>
+                    <p class="text-primary-500 dark:text-gray-400 mb-6">A equipe do RU ainda não cadastrou uma chave PIX para pagamentos antecipados.</p>
+                    <a href="{% url 'alunos:home' %}" class="bg-primary-200 hover:bg-primary-400 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors inline-block">
+                        Voltar ao início
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
 
         <!-- Botão Sair - Altura fixa alinhada com itens do navbar -->
         <div class="flex-shrink-0 mt-4">
@@ -105,7 +131,7 @@ function copyPixKey() {
 </script>
 {% endblock %}
 
-{% block logo %}
+{% block extra_content %}
 <!-- Toast de cópia (hidden por padrão) -->
 <div id="copyToast" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:right-6 sm:bottom-6 md:bottom-6 md:right-6 bg-green-500 text-white px-4 py-3 rounded-lg shadow-lg text-sm font-medium transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none z-50">
     Chave copiada para a área de transferência!
