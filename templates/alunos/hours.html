@@ -70,20 +70,7 @@
                 </div>
             </div>
         </div>
-        {% else %}
-        <!-- Estado vazio -->
-        <div class="flex-1 min-h-0 flex items-center justify-center">
-            <div class="w-full max-w-[680px] mx-auto text-center text-primary-400 dark:text-gray-500">
-                <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                <p class="text-lg">Nenhum horário configurado</p>
-                <p class="text-sm mt-1">Configure os horários de funcionamento da semana</p>
-                <a href="{% url 'gestao_ru:hours_upload' %}" class="mt-6 inline-block bg-primary-200 hover:bg-primary-400 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors">
-                    Configurar Horários
-                </a>
-            </div>
-        </div>
+        
         {% endif %}
 
         <!-- Botão Sair - Altura fixa alinhada com itens do navbar -->

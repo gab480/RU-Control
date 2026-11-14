@@ -44,7 +44,7 @@
                           </div>
                           <div class="flex justify-between">
                               <span class="text-primary-200 dark:text-gray-400">Status:</span>
-                              <span class="font-medium {% if horario.status == 'aberto' %}text-green-500{% elif horario.status == 'apenas_almoco' %}text-yellow-500{% elif horario.status == 'apenas_jantar' %}text-blue-500{% else %}text-red-500{% endif %}">
+                              <span class="font-medium {% if horario.status == 'aberto' %}bg-green-100 dark:bg-green-900 rounded-xl p-1 text-green-700 dark:text-green-300{% elif horario.status == 'apenas_almoco' %}bg-yellow-100 dark:bg-yellow-900 rounded-xl p-1 text-yellow-700 dark:text-yellow-300{% elif horario.status == 'apenas_jantar' %}bg-blue-100 dark:bg-blue-900 rounded-xl p-1 text-blue-700 dark:text-blue-300{% else %}bg-red-100 dark:bg-red-900 rounded-xl p-1 text-red-500 dark:text-red-300{% endif %}">
                                   {{ horario.get_status_display }}
                               </span>
                           </div>
@@ -65,7 +65,7 @@
                           </svg>
                           Sim, Excluir
                       </button>
-                      <a href="{% url 'gestao_ru:hours' %}" class="flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-primary-900 dark:text-gray-100 py-3 px-6 rounded-lg font-medium text-center transition-colors">
+                      <a href="{% url 'gestao_ru:hours' %}" class="flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-primary-900 dark:text-gray-100 py-3 px-6 rounded-lg font-medium text-center transition-colors border border-primary-200">
                           Cancelar
                       </a>
                   </form>

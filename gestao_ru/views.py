@@ -6,6 +6,8 @@ from gestao_ru.forms import ChavePixForm
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 import pandas as pd
+from datetime import timedelta
+import unicodedata
 
 
 @login_required
@@ -237,43 +239,47 @@ def hours_edit_dia(request, dia_semana):
     }
     return render(request, 'gestao/hours_edit_dia.html', context)
 
-
-@login_required
-def pix(request):
-    return render(request, 'gestao/pix.html', {'current_page':'pix'})
-
-
-#teste function
-CATEGORIAS = [
-      'principal', 'acompanhamento', 'guarnicao',
-      'salada', 'sobremesa', 'bebida', 'opcional'
-  ]
+# Categorias da planilha de ALMOÇO (novo formato)
+CATEGORIAS_ALMOCO = [
+    ('prato_principal_1', 'Prato Principal 1'),
+    ('prato_principal_2', 'Prato Principal 2'),
+    ('prato_principal_vegetariano', 'Prato Principal Vegetariano'),
+    ('salada', 'Salada'),
+    ('leguminosa', 'Leguminosa'),
+    ('leguminosa_vegetariana', 'Leguminosa Vegetariana'),
+    ('acompanhamento_1', 'Acompanhamento 1'),
+    ('acompanhamento_2', 'Acompanhamento 2'),
+    ('suco', 'Suco'),
+    ('sobremesa', 'Sobremesa'),
+]
 
 def ler_planilha_almoco(arquivo):
-      """Lê Excel/CSV e retorna lista de dicts por dia."""
-      if arquivo.name.endswith('.csv'):
-          df = pd.read_csv(arquivo, dtype=str, keep_default_na=False)
-      else:
-          df = pd.read_excel(arquivo, dtype=str, keep_default_na=False)
+    """Lê Excel/CSV e retorna lista de dicts por dia."""
+    if arquivo.name.endswith('.csv'):
+        df = pd.read_csv(arquivo, dtype=str, keep_default_na=False)
+    else:
+        df = pd.read_excel(arquivo, dtype=str, keep_default_na=False)
 
-      # Normaliza colunas
-      df.columns = df.columns.str.strip().str.lower().str.replace(' ', '_')
+    # Normaliza colunas (remove acentos, lowercase, underscore)
+    df.columns = df.columns.map(_normalizar_texto)
 
-      dias = []
-      for idx, row in df.iterrows():
-          if idx >= 7:  # máx 7 dias
-              break
-          itens = {}
-          for cat in CATEGORIAS:
-              col = f'almoco_{cat}'
-              val = row.get(col, '').strip() if col in row else ''
-              itens[cat] = val if val else '—'
-          dias.append({
-              'nome': row.get('dia', f'Dia {idx+1}'),
-              'data': row.get('data', ''),
-              'itens': itens
-          })
-      return dias
+    dias = []
+    for idx, row in df.iterrows():
+        if idx >= 7:  # máx 7 dias
+            break
+        itens = {}
+        for cat_key, cat_label in CATEGORIAS_ALMOCO:
+            # Planilha original TEM prefixo "almoco_"
+            col = f'almoco_{cat_key}'
+            val = row.get(col, '').strip() if col in row else ''
+            # Usa a chave interna (cat_key) como chave do dicionário
+            itens[cat_key] = val if val else '—'
+        dias.append({
+            'nome': row.get('dia', f'Dia {idx+1}'),
+            'data': row.get('data', ''),
+            'itens': itens
+        })
+    return dias
 
 
 @login_required
@@ -281,7 +287,7 @@ def lunch(request):
     # Pega o cardápio publicado mais recente
     cardapio = CardapioAlmoco.objects.filter(publicado=True).first()
 
-    context = {'cardapio': cardapio, 'dias': [], 'current_page': 'lunch'}
+    context = {'cardapio': cardapio, 'dias': [], 'current_page': 'lunch', 'categorias': CATEGORIAS_ALMOCO}
 
     if cardapio and cardapio.arquivo:
         try:
@@ -292,6 +298,37 @@ def lunch(request):
     return render(request, 'gestao/lunch.html', context)
 
 
+def _extrair_semana_inicio(arquivo):
+    """Extrai a data de início da semana (segunda-feira) da primeira linha do arquivo."""
+    try:
+        if arquivo.name.endswith('.csv'):
+            df = pd.read_csv(arquivo, dtype=str, keep_default_na=False, nrows=1)
+        else:
+            df = pd.read_excel(arquivo, dtype=str, keep_default_na=False, nrows=1)
+
+        # Normaliza colunas (remove acentos, lowercase, underscore)
+        df.columns = df.columns.map(_normalizar_texto)
+
+        # Tenta pegar a data da primeira linha
+        primeira_data = df.iloc[0].get('data', '').strip()
+        if primeira_data:
+            # Formato esperado: DD/MM/YYYY
+            from datetime import datetime
+            data_obj = datetime.strptime(primeira_data, '%d/%m/%Y').date()
+            # Calcular a segunda-feira da semana (weekday 0 = segunda)
+            dias_para_segunda = data_obj.weekday()
+            semana_inicio = data_obj - timedelta(days=dias_para_segunda)
+            return semana_inicio
+    except Exception:
+        pass
+
+    # Fallback: segunda-feira da semana atual
+    from datetime import date, timedelta
+    hoje = date.today()
+    dias_para_segunda = hoje.weekday()
+    return hoje - timedelta(days=dias_para_segunda)
+
+
 @login_required
 def lunch_upload(request):
     """Upload ou edição de planilha de almoço - acessível a usuários autenticados"""
@@ -299,17 +336,18 @@ def lunch_upload(request):
 
     if request.method == 'POST':
         arquivo = request.FILES.get('arquivo')
-        semana_inicio = request.POST.get('semana_inicio')
-        publicado = request.POST.get('publicado') == 'on'
+        # semana_inicio e publicado agora são automáticos
+        publicado = True  # Sempre publicado por padrão
 
         if not arquivo:
             messages.error(request, 'Selecione um arquivo.')
-        elif not semana_inicio:
-            messages.error(request, 'Informe a data de início da semana.')
         else:
             try:
-                from datetime import datetime
-                semana_inicio = datetime.strptime(semana_inicio, '%Y-%m-%d').date()
+                # Auto-determinar semana_inicio a partir do arquivo
+                semana_inicio = _extrair_semana_inicio(arquivo)
+
+                # Resetar ponteiro do arquivo para leitura posterior
+                arquivo.seek(0)
 
                 if cardapio:
                     # Editar existente
@@ -361,11 +399,6 @@ def lunch_delete(request):
 
 
 @login_required
-def dinner(request):
-    return render(request, 'gestao/dinner.html', {'current_page':'dinner'})
-
-
-@login_required
 def lunch_edit_dia(request, dia_index):
     """Editar um dia específico do cardápio - edição inline dos itens"""
     cardapio = CardapioAlmoco.objects.filter(publicado=True).first()
@@ -386,9 +419,10 @@ def lunch_edit_dia(request, dia_index):
         if request.method == 'POST':
             # Atualizar os itens do dia com os valores do formulário
             novos_itens = {}
-            for cat in CATEGORIAS:
-                valor = request.POST.get(f'item_{cat}', '').strip()
-                novos_itens[cat] = valor if valor else '—'
+            for cat_key, cat_label in CATEGORIAS_ALMOCO:
+                valor = request.POST.get(f'item_{cat_key}', '').strip()
+                # Usa a chave interna (cat_key) como chave do dicionário
+                novos_itens[cat_key] = valor if valor else '—'
 
             # Atualizar o dia na lista
             dias[dia_index]['itens'] = novos_itens
@@ -408,13 +442,38 @@ def lunch_edit_dia(request, dia_index):
             'dia': dia,
             'dia_index': dia_index,
             'current_page': 'lunch',
-            'categorias': CATEGORIAS,
+            'categorias': CATEGORIAS_ALMOCO,
         }
         return render(request, 'gestao/lunch_edit_dia.html', context)
 
     except Exception as e:
         messages.error(request, f'Erro ao ler planilha: {str(e)}')
         return redirect('gestao_ru:lunch')
+
+# Categorias da planilha de ALMOÇO (novo formato)
+CATEGORIAS_JANTAR = [
+    ('prato_principal_1', 'Prato Principal 1'),
+    ('prato_principal_2', 'Prato Principal 2'),
+    ('prato_principal_vegetariano', 'Prato Principal Vegetariano'),
+    ('salada', 'Salada'),
+    ('cafe', 'Cafe'),
+    ('pao', 'Pao'),
+    ('acompanhamento_1', 'Acompanhamento 1'),
+    ('acompanhamento_2', 'Acompanhamento 2'),
+    ('suco', 'Suco'),
+    ('sobremesa', 'Sobremesa'),
+]
+
+import unicodedata
+
+def _normalizar_texto(texto):
+    """Remove acentos e normaliza texto para comparação."""
+    if not isinstance(texto, str):
+        return texto
+    # Remove acentos
+    texto = unicodedata.normalize('NFKD', texto)
+    texto = ''.join(c for c in texto if not unicodedata.combining(c))
+    return texto.lower().strip().replace(' ', '_')
 
 
 def ler_planilha_jantar(arquivo):
@@ -424,18 +483,19 @@ def ler_planilha_jantar(arquivo):
     else:
         df = pd.read_excel(arquivo, dtype=str, keep_default_na=False)
 
-    # Normaliza colunas
-    df.columns = df.columns.str.strip().str.lower().str.replace(' ', '_')
+    # Normaliza colunas (remove acentos, lowercase, underscore)
+    df.columns = df.columns.map(_normalizar_texto)
 
     dias = []
     for idx, row in df.iterrows():
         if idx >= 7:  # máx 7 dias
             break
         itens = {}
-        for cat in CATEGORIAS:
-            col = f'jantar_{cat}'
+        for cat_key, cat_label in CATEGORIAS_JANTAR:
+            col = f'jantar_{cat_key}'
             val = row.get(col, '').strip() if col in row else ''
-            itens[cat] = val if val else '—'
+            # Usa a chave interna (cat_key) como chave do dicionário
+            itens[cat_key] = val if val else '—'
         dias.append({
             'nome': row.get('dia', f'Dia {idx+1}'),
             'data': row.get('data', ''),
@@ -449,7 +509,11 @@ def dinner(request):
     # Pega o cardápio publicado mais recente
     cardapio = CardapioJantar.objects.filter(publicado=True).first()
 
-    context = {'cardapio': cardapio, 'dias': [], 'current_page': 'dinner'}
+    context = {'cardapio': cardapio,
+               'dias': [],
+               'current_page': 'dinner',
+               'categorias': CATEGORIAS_JANTAR
+               }
 
     if cardapio and cardapio.arquivo:
         try:
@@ -467,17 +531,18 @@ def dinner_upload(request):
 
     if request.method == 'POST':
         arquivo = request.FILES.get('arquivo')
-        semana_inicio = request.POST.get('semana_inicio')
-        publicado = request.POST.get('publicado') == 'on'
+        # semana_inicio e publicado agora são automáticos
+        publicado = True  # Sempre publicado por padrão
 
         if not arquivo:
             messages.error(request, 'Selecione um arquivo.')
-        elif not semana_inicio:
-            messages.error(request, 'Informe a data de início da semana.')
         else:
             try:
-                from datetime import datetime
-                semana_inicio = datetime.strptime(semana_inicio, '%Y-%m-%d').date()
+                # Auto-determinar semana_inicio a partir do arquivo
+                semana_inicio = _extrair_semana_inicio(arquivo)
+
+                # Resetar ponteiro do arquivo para leitura posterior
+                arquivo.seek(0)
 
                 if cardapio:
                     # Editar existente
@@ -549,9 +614,10 @@ def dinner_edit_dia(request, dia_index):
         if request.method == 'POST':
             # Atualizar os itens do dia com os valores do formulário
             novos_itens = {}
-            for cat in CATEGORIAS:
-                valor = request.POST.get(f'item_{cat}', '').strip()
-                novos_itens[cat] = valor if valor else '—'
+            for cat_key, cat_label in CATEGORIAS_JANTAR:
+                valor = request.POST.get(f'item_{cat_key}', '').strip()
+                # Usa a chave interna (cat_key) como chave do dicionário
+                novos_itens[cat_key] = valor if valor else '—'
 
             # Atualizar o dia na lista
             dias[dia_index]['itens'] = novos_itens
@@ -571,7 +637,7 @@ def dinner_edit_dia(request, dia_index):
             'dia': dia,
             'dia_index': dia_index,
             'current_page': 'dinner',
-            'categorias': CATEGORIAS,
+            'categorias': CATEGORIAS_JANTAR,
         }
         return render(request, 'gestao/dinner_edit_dia.html', context)
 
@@ -593,8 +659,9 @@ def salvar_planilha_jantar(arquivo_field, dias, semana_inicio):
             'dia': dia['nome'],
             'data': dia.get('data', data_dia),
         }
-        for cat in CATEGORIAS:
-            row[f'jantar_{cat}'] = dia['itens'].get(cat, '—')
+        for cat_key, cat_label in CATEGORIAS_JANTAR:
+            # itens usa chaves internas (cat_key)
+            row[f'jantar_{cat_key}'] = dia['itens'].get(cat_key, '—')
         rows.append(row)
 
     df = pd.DataFrame(rows)
@@ -620,8 +687,9 @@ def salvar_planilha_almoco(arquivo_field, dias, semana_inicio):
             'dia': dia['nome'],
             'data': dia.get('data', data_dia),
         }
-        for cat in CATEGORIAS:
-            row[f'almoco_{cat}'] = dia['itens'].get(cat, '—')
+        for cat_key, cat_label in CATEGORIAS_ALMOCO:
+            # itens usa chaves internas (cat_key); planilha TEM prefixo "almoco_"
+            row[f'almoco_{cat_key}'] = dia['itens'].get(cat_key, '—')
         rows.append(row)
 
     df = pd.DataFrame(rows)
@@ -633,14 +701,17 @@ def salvar_planilha_almoco(arquivo_field, dias, semana_inicio):
     else:
         df.to_excel(file_path, index=False, engine='openpyxl')
 
-
-# ==================== PIX CRUD ====================
-
 @login_required
 def pix(request):
     """Visualizar chave PIX ativa (READ)"""
     chave = ChavePix.get_chave_ativa()
-    return render(request, 'gestao/pix.html', {'chave': chave, 'current_page': 'pix'})
+
+    context = {
+        'chave': chave, 
+        'current_page': 'pix'
+    }
+
+    return render(request, 'gestao/pix.html', context)
 
 
 @login_required

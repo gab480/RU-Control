@@ -1,8 +1,9 @@
 {% extends 'alunos/navbar.html' %}
 
+
 {% block title %}
     <div class="flex-shrink-0">
-        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xlsm  font-semibold text-center">
             Área inicial
         </h1>
     </div>
@@ -10,7 +11,7 @@
 
 
 {% block content %}
-<section class="flex-1 min-h-0 lg:min-h-[630px] p-4 lg:p-6 transition-all mt-6 lg:ml-16">
+<section class="flex-1 min-h-0 lg:min-h-[630px] p-4 lg:p-6 transition-all">
     <!-- Container principal com altura controlada -->
     <div class="flex flex-col h-full max-h-[630px] overflow-hidden">
 
@@ -29,7 +30,7 @@
         </a>
 
         <!-- Cardápio do Dia - Área flexível que preenche o espaço restante -->
-        <div class="flex-1 min-h-0 flex flex-col overflow-hidden mt-4">
+        <div class="flex-1 min-h-0 flex flex-col overflow-hidden mt-0">
             <div class="flex justify-center items-center w-full">
                 <div class="w-full max-w-[680px] flex-1 min-h-0">
                     <!-- Header com data -->
@@ -37,12 +38,7 @@
                         <header class="bg-primary-200 dark:bg-gray-700 px-4 sm:px-6 py-3 sm:py-4 flex-shrink-0 text-center">
                             <h2 class="text-white text-base text-lg md:text-xl font-semibold">
                                 Cardápio de {{ dia_nome }} ({{ hoje|date:"d/m/Y" }})
-                            </h2>
-                            {% if semana_inicio_almoco or semana_inicio_jantar %}
-                            <p class="text-primary-100 dark:text-gray-300  text-lg mt-1">
-                                Semana de {% if semana_inicio_almoco %}{{ semana_inicio_almoco|date:"d/m/Y" }}{% else %}{{ semana_inicio_jantar|date:"d/m/Y" }}{% endif %}
-                            </p>
-                            {% endif %}
+                            </h2>                
                         </header>
 
                         <!-- Grid: empilhado no mobile, lado a lado no lg+ -->
@@ -50,7 +46,7 @@
                             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 h-full">
                                 <!-- ALMOÇO -->
                                 <div class="h-full flex flex-col min-h-0">
-                                    <h3 class="text-primary-900 dark:text-gray-100 text-base text-lg font-semibold flex items-center gap-2 mb-3 flex-shrink-0">
+                                    <h3 class="text-primary-900 dark:text-gray-100 text-base text-lg font-semibold flex items-center gap-2 mb-0 flex-shrink-0">
                                         <span class="w-7 h-7 sm:w-8 sm:h-8 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center flex-shrink-0">
                                             <svg class="w-4 h-4 sm:w-5 sm:h-5 text-green-700 dark:text-green-300" fill="currentColor" viewBox="0 0 20 20">
                                                 <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 01-4 4H6a4 4 0 01-4-4v-1a1 1 0 011-1h1.5a1 1 0 000-2H6a6 6 0 1012 0h-1.5a1 1 0 100 2H14a4 4 0 014 4v1z"/>
@@ -66,10 +62,10 @@
                                                 {% for categoria, valor in almoco_dia.itens.items %}
                                                 {% if valor != '—' %}
                                                 <tr class="hover:bg-primary-50 dark:hover:bg-gray-700/50 transition-colors min-h-[2.5rem]">
-                                                    <td class="px-3 sm:px-4 py-2 sm:py-3  text-lg text-primary-700 dark:text-gray-300 w-1/3">
-                                                        {{ categoria|capfirst }}
+                                                    <td class="px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-lg break-all text-primary-700 dark:text-gray-300 w-1/3">
+                                                        {{ categoria }}
                                                     </td>
-                                                    <td class="px-3 sm:px-4 py-2 sm:py-3  text-lg text-primary-900 dark:text-gray-100">
+                                                    <td class="px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-lg break-words text-primary-900 dark:text-gray-100">
                                                         {{ valor }}
                                                     </td>
                                                 </tr>
@@ -103,10 +99,10 @@
                                                 {% for categoria, valor in jantar_dia.itens.items %}
                                                 {% if valor != '—' %}
                                                 <tr class="hover:bg-primary-50 dark:hover:bg-gray-700/50 transition-colors min-h-[2.5rem]">
-                                                    <td class="px-3 sm:px-4 py-2 sm:py-3  text-lg text-primary-700 dark:text-gray-300 w-1/3">
-                                                        {{ categoria|capfirst }}
+                                                    <td class="px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-lg text-primary-700 dark:text-gray-300 w-1/3">
+                                                        {{ categoria }}
                                                     </td>
-                                                    <td class="px-3 sm:px-4 py-2 sm:py-3  text-lg text-primary-900 dark:text-gray-100">
+                                                    <td class="px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-lg text-primary-900 dark:text-gray-100">
                                                         {{ valor }}
                                                     </td>
                                                 </tr>
@@ -128,18 +124,7 @@
             </div>
         </div>
 
-        <!-- Botão Sair - Altura fixa alinhada com itens do navbar -->
-        <div class="flex-shrink-0 mt-4">
-            <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
-               class="flex w-full max-w-[680px] mx-auto h-10 sm:h-16 lg:h-20 p-4 sm:p-6 items-center justify-center rounded-xl border-2 border-primary-200
-                      bg-primary-200 text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2
-                      focus:ring-primary-200 focus:ring-offset-2 dark:bg-gray-500 dark:hover:bg-gray-700 dark:border-gray-500 mt-6">
-
-                <i class="fa fa-sign-out text-xl sm:text-2xl flex-shrink-0" aria-hidden="true" id="exit"></i>
-                <span class="ml-3 text-base text-lg lg:text-xl whitespace-nowrap">Sair</span>
-
-            </a>
-        </div>
+       {% include 'alunos/sair.html' %}
 
     </div>
 </section>
