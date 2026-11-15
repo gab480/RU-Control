@@ -50,6 +50,10 @@ def home(request):
         except Exception:
             pass
 
+
+    horarios = HorarioFuncionamento.objects.filter(publicado=True).order_by('dia_semana')
+    horario_hoje = horarios[weekday]
+
     context = {
         'current_page': 'home',
         'hoje': today,
@@ -59,6 +63,7 @@ def home(request):
         'jantar_dia': jantar_dia,
         'semana_inicio_almoco': semana_inicio_almoco,
         'semana_inicio_jantar': semana_inicio_jantar,
+        'horario_hoje' : horario_hoje,
     }
 
     return render(request, 'alunos/home.html', context)

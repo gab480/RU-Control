@@ -271,7 +271,7 @@ def ler_planilha_almoco(arquivo):
         for cat_key, cat_label in CATEGORIAS_ALMOCO:
             # Planilha original TEM prefixo "almoco_"
             col = f'almoco_{cat_key}'
-            val = row.get(col, '').strip() if col in row else ''
+            val = row.get(col, '').strip().capitalize() if col in row else ''
             # Usa a chave interna (cat_key) como chave do dicionário
             itens[cat_key] = val if val else '—'
         dias.append({
