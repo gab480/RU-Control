@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitação Aprovada - RU Control</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+        .container { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; padding: 30px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; }
+        .content { padding: 30px; }
+        .success-box { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 20px; margin: 20px 0; text-align: center; }
+        .success-box h2 { margin: 0 0 10px; color: #065f46; }
+        .credentials { background: #f9fafb; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .credential-row { display: flex; margin-bottom: 12px; }
+        .credential-label { font-weight: 600; color: #555; width: 100px; flex-shrink: 0; }
+        .credential-value { color: #333; font-family: monospace; background: #fff; padding: 8px 12px; border-radius: 6px; border: 1px solid #e5e7eb; }
+        .btn { display: inline-block; background: #059669; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; margin-top: 20px; }
+        .btn:hover { background: #047857; }
+        .features { background: #f0fdf4; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .features h3 { margin: 0 0 15px; color: #065f46; }
+        .features ul { margin: 0; padding-left: 20px; }
+        .features li { margin-bottom: 8px; color: #333; }
+        .footer { background: #f9fafb; padding: 20px; text-align: center; color: #6b7280; font-size: 13px; border-top: 1px solid #eee; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✅ Solicitação Aprovada!</h1>
+            <p style="margin: 10px 0 0; opacity: 0.9;">Bem-vindo à equipe RU Control</p>
+        </div>
+
+        <div class="content">
+            <p>Olá <strong>{{ pending.full_name }}</strong>,</p>
+
+            <div class="success-box">
+                <h2>🎉 Boa notícia!</h2>
+                <p>Sua solicitação de acesso ao <strong>RU Control</strong> foi <strong>aprovada</strong> pelo fiscal.</p>
+            </div>
+
+            <p>Sua conta está ativa e pronta para uso.</p>
+
+            <div class="credentials">
+                <h3 style="margin: 0 0 15px; color: #1e3a5f;">Credenciais</h3>
+                <div class="credential-row">
+                    <span class="credential-label">E-mail:</span>
+                    <span class="credential-value">{{ pending.email }}</span>
+                </div>
+                <div class="credential-row">
+                    <span class="credential-label">Senha:</span>
+                    <span class="credential-value">(a que você definiu no cadastro)</span>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="{{ login_url }}" class="btn">Acessar RU Control</a>
+            </div>
+
+            <div class="features">
+                <h3>📋 O que você pode fazer na área de gestão (/gestao/):</h3>
+                <ul>
+                    <li>Gerenciar cardápios de almoço e jantar</li>
+                    <li>Controlar horários de funcionamento</li>
+                    <li>Administrar chave PIX</li>
+                    <li>Visualizar dashboards e relatórios</li>
+                </ul>
+            </div>
+
+            <p style="margin-top: 30px; color: #6b7280; font-size: 14px;">
+                Se tiver dúvidas, entre em contato com o fiscal responsável.
+            </p>
+        </div>
+
+        <div class="footer">
+            <p>RU Control - Restaurante Universitário UFERSA Campus Caraúbas</p>
+        </div>
+    </div>
+</body>
+</html>

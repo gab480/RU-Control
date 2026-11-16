@@ -1,0 +1,91 @@
+{% extends 'alunos/navbar.html' %}
+
+{% block title %}
+    <div class="flex-shrink-0">
+        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+            Cardápio do almoço
+        </h1>
+    </div>
+{% endblock %}
+
+{% block content %}
+<section class="flex-1 min-h-0 lg:min-h-[630px] p-4 lg:p-6 transition-all">
+    <!-- Container principal com altura controlada alinhada ao navbar -->
+    <div class="flex flex-col h-full max-h-[630px] overflow-hidden">
+
+        <header class="flex gap-4 font-light justify-center">
+            <span class="text-primary-200 dark:text-gray-500">
+            *Contém lactose
+            </span>
+            <span class="text-primary-200 dark:text-gray-500">
+            **Contém glúten
+            </span>
+            <span class="text-primary-200 dark:text-gray-500">
+            ***Contém glúten e lactose
+            </span>
+        </header>
+
+        <!-- Cardápio da Semana - Área flexível que preenche o espaço -->
+        <div class="overflow-x-auto">
+          <div class="w-full max-w-2xl lg:max-w-5xl xl:max-w-full mx-auto gestao-table-container">
+              <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden h-[calc(100vh-280px)] lg:h-[600px] flex flex-col">
+
+                  <!-- Header tabela -->
+                  <div class="bg-primary-200 dark:bg-gray-700 px-4 lg:px-6 py-3 lg:py-4 flex-shrink-0">
+                      <h2 class="text-white text-base lg:text-lg font-semibold text-center">Cardápio da Semana</h2>
+                  </div>
+
+                  <!-- Corpo com scroll -->
+                  <div class="overflow-x-auto flex-1 min-h-0">
+                      <table class="w-full table-auto lg:table-fixed">
+                          <thead>
+                              <tr class="bg-primary-100 dark:bg-gray-600 text-primary-900 dark:text-gray-100 border-b border-primary-200 dark:border-gray-600 sticky top-0 z-10">                               
+                                <th class="px-4 lg:px-6 py-3 text-left font-semibold">Dia</th>
+                                <th class="px-4 lg:px-6 py-3 text-center font-semibold">Prato principal 1</th>
+                                <th class="px-4 lg:px-6 py-3 text-center font-semibold">Prato principal 2</th>
+                                <th class="px-4 lg:px-6 py-3 text-center font-semibold">Prato principal vegetariano</th>
+                                <th class="px-4 lg:px-6 py-3 text-center font-semibold">Salada</th>
+                                <th class="px-4 lg:px-6 py-3 text-center font-semibold">Leguminosa</th>
+                                <th class="px-4 lg:px-6 py-3 text-center font-semibold">Legumisona vegetariana</th>
+                                <th class="px-4 lg:px-6 py-3 text-center font-semibold">Acompanhamento 1</th>
+                                <th class="px-4 lg:px-6 py-3 text-center font-semibold">Acompanhamento 2</th>
+                                <th class="px-4 lg:px-6 py-3 text-center font-semibold">Suco</th>                                
+                                <th class="px-4 lg:px-6 py-3 text-center font-semibold">Sobremesa</th>
+                            </tr>
+                          </thead>
+                          <tbody class="divide-y divide-primary-100 dark:divide-gray-700">
+                              {% for dia in dias %}
+                              <tr class="hover:bg-primary-100 dark:hover:bg-gray-700 transition-colors min-h-[3rem]">                              
+                                <td class="px-4 lg:px-6 py-3 font-medium text-primary-900 dark:text-gray-100">{{ dia.nome }}</td>
+                                <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.prato_principal_1 }}</td>
+                                <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.prato_principal_2 }}</td>
+                                <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.prato_principal_vegetariano }}</td>
+                                <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.salada }}</td>
+                                <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.leguminosa }}</td>
+                                <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.leguminosa_vegetariana }}</td>
+                                <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.acompanhamento_1 }}</td>
+                                <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.acompanhamento_2 }}</td>
+                                <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.suco }}</td>
+                                <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.sobremesa }}</td>
+                              </tr>
+                              {% empty %}
+                              <tr>
+                                  <td class="px-6 py-8 text-center text-primary-400 dark:text-gray-500" colspan="11">Nenhum dia cadastrado</td>
+                              </tr>
+                              {% endfor %}
+                          </tbody>
+                      </table>
+                  </div>                 
+              </div>
+          </div>
+      </div>
+
+        <!-- Botão Sair - Altura fixa alinhada com itens do navbar -->
+        <div class="flex-shrink-0 mt-4">
+            {% include 'alunos/sair.html' %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -8,6 +8,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Acesse sua conta RU Control">
+
+    <link rel="icon" type="image/png" href="{% static 'svg/ru-control-favicon.svg' %}">
     <title>{% trans "Entrar" %} | RU Control</title>
 
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
@@ -72,11 +74,11 @@
 
                     <div>
                         <label for="{{ form.login.id_for_label }}" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-200">
-                            {% trans "Usuário ou e-mail" %}
+                            {% trans "E-mail" %}
                         </label>
                         <div class="relative">
                             {{ form.login }}
-                            <i class="fa fa-user pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-primary-200 dark:text-gray-400" aria-hidden="true"></i>
+                            <i class="fa fa-user pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-primary-200 dark:text-gray-400" aria-hidden="true"></i>
                         </div>
                         {% for error in form.login.errors %}
                             <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ error }}</p>
@@ -89,7 +91,10 @@
                         </label>
                         <div class="relative">
                             {{ form.password }}
-                            <i class="hover:hidden fa fa-lock pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-primary-200 dark:text-gray-400" aria-hidden="true"></i>
+                            <i class="fa fa-lock pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-primary-200 dark:text-gray-400" aria-hidden="true"></i>
+                            <button type="button" class="toggle-password absolute right-4 top-1/2 -translate-y-1/2 text-primary-200 dark:text-gray-400 hover:text-primary-500 dark:hover:text-primary-300 transition-colors" aria-label="{% trans 'Mostrar senha' %}" data-target="{{ form.password.id_for_label }}">
+                                <i class="fa fa-eye" aria-hidden="true"></i>
+                            </button>
                         </div>
                         {% for error in form.password.errors %}
                             <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ error }}</p>
@@ -148,5 +153,31 @@
             </div>
         </section>
     </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.toggle-password').forEach(function(button) {
+                button.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-target');
+                    const input = document.getElementById(targetId);
+                    const icon = this.querySelector('i');
+
+                    if (input && icon) {
+                        if (input.type === 'password') {
+                            input.type = 'text';
+                            icon.classList.remove('fa-eye');
+                            icon.classList.add('fa-eye-slash');
+                            this.setAttribute('aria-label', '{% trans "Ocultar senha" %}');
+                        } else {
+                            input.type = 'password';
+                            icon.classList.remove('fa-eye-slash');
+                            icon.classList.add('fa-eye');
+                            this.setAttribute('aria-label', '{% trans "Mostrar senha" %}');
+                        }
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 </html> 

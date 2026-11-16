@@ -1,22 +1,25 @@
 {% extends 'gestao/nav_bar.html' %}
 
-{% block content %}
-<section class="flex-1 min-h-0 p-4 lg:p-6 lg:ml-16">
-
-    <!-- Header -->
-    <div class="mb-8 lg:mb-10">
+{% block title %}
+<!-- Header -->
+    <div class="flex flex-col justify-center mb-2">
         <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">Excluir Chave Pix</h1>
         <p class="text-primary-400 dark:text-gray-500 text-center text-sm mt-2">Confirme a exclusão da chave ativa</p>
     </div>
+{% endblock %}
+
+{% block content %}
+<section class="flex-1 min-h-0 p-4 lg:p-6 items-center">
+  
 
     <!-- Card de confirmação -->
-    <div class="flex items-start justify-center min-h-[calc(100vh-250px)] px-2 lg:px-0">
+    <div class="flex items-center justify-center min-h-[calc(100vh-250px)] px-2 lg:px-0">
         <div class="w-full max-w-xl mx-auto">
             <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden flex flex-col">
 
                 <!-- Header do card -->
-                <div class="bg-red-100 dark:bg-red-900 px-4 sm:px-6 py-4 flex-shrink-0 border-b border-red-200 dark:border-red-800">
-                    <div class="flex items-center justify-center gap-2 text-red-700 dark:text-red-300">
+                <div class="bg-primary-200  px-4 sm:px-6 py-4 flex-shrink-0 border-b border-primary-200 dark:border-gray-500">
+                    <div class="flex items-center justify-center gap-2 text-primary-100">
                         <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
                         </svg>
@@ -46,7 +49,7 @@
                             <p class="text-primary-900 dark:text-gray-100">{{ chave.criado_em|date:"d/m/Y às H:i" }}</p>
                         </div>
 
-                        <p class="text-xs text-red-500 dark:text-red-400">
+                        <p class="text-xs text-primary-900 dark:text-gray-500">
                             Esta ação não pode ser desfeita. Uma nova chave precisará ser cadastrada.
                         </p>
                     </div>
@@ -56,7 +59,7 @@
                 <div class="bg-primary-100 dark:bg-gray-800 px-4 py-4 border-t border-primary-200 dark:border-gray-700 flex flex-col sm:flex-row gap-3 justify-center flex-shrink-0">
                     <form method="post" class="w-full sm:flex-1">
                         {% csrf_token %}
-                        <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors text-center">
+                        <button type="submit" class="w-full bg-primary-200 hover:bg-primary-400 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors text-center">
                             Sim, Excluir Chave
                         </button>
                     </form>

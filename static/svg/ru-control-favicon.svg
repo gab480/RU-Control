@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">RU Control</title>
+  <desc id="desc">Ícone vetorial de uma mochila azul com um gráfico de demanda no bolso frontal.</desc>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4384F5"/>
+      <stop offset="1" stop-color="#2458C8"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EAF2FF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Alças da mochila -->
+  <path d="M151 190c-29 13-44 40-44 78v116c0 24 13 38 34 38h28V214c0-16-7-25-18-24Z"
+        fill="#1D438F" stroke="#17366F" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M361 190c29 13 44 40 44 78v116c0 24-13 38-34 38h-28V214c0-16 7-25 18-24Z"
+        fill="#1D438F" stroke="#17366F" stroke-width="12" stroke-linejoin="round"/>
+
+  <!-- Corpo principal -->
+  <path d="M160 188c0-61 39-101 96-101s96 40 96 101v225c0 31-22 54-53 54H213c-31 0-53-23-53-54V188Z"
+        fill="url(#blue)" stroke="#17366F" stroke-width="14" stroke-linejoin="round"/>
+
+  <!-- Alça superior -->
+  <path d="M211 95c4-34 20-53 45-53s41 19 45 53" fill="none" stroke="#17366F" stroke-width="19" stroke-linecap="round"/>
+  <path d="M218 94c5-25 17-37 38-37s33 12 38 37" fill="none" stroke="#6EA0FF" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Bolso frontal: referência a cardápio/painel -->
+  <path d="M184 257c0-22 18-40 40-40h64c22 0 40 18 40 40v126c0 24-19 43-43 43h-58c-24 0-43-19-43-43V257Z"
+        fill="url(#panel)" stroke="#17366F" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M204 269h104" stroke="#B7CCF5" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Gráfico crescente -->
+  <path d="M211 355v-34m31 34v-57m31 57v-79" fill="none" stroke="#2D68D8" stroke-width="15" stroke-linecap="round"/>
+  <path d="m207 304 34-22 28 8 37-43" fill="none" stroke="#16A6A1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M291 247h15v15" fill="none" stroke="#16A6A1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Fecho inferior do bolso -->
+  <path d="M184 383h144" stroke="#17366F" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="256" cy="404" r="8" fill="#16A6A1"/>
+
+  <!-- Pequenos detalhes laterais -->
+  <path d="M160 228h-13m218 0h-13" stroke="#8DB3FF" stroke-width="8" stroke-linecap="round"/>
+</svg>

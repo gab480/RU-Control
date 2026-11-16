@@ -1,9 +1,8 @@
 {% extends 'gestao/nav_bar.html' %}
 
-{% block content %}
-  <section class="flex-1 min-h-0 p-4 lg:p-6">
-      <!-- Header -->
-      <div class="mb-6">
+{% block title %}
+<!-- Header -->
+      <div class="flex flex-col justify-center mb-2">
           <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
               {% if is_edit %}Editar Horários{% else %}Configurar Horários{% endif %}
           </h1>
@@ -15,18 +14,11 @@
               {% endif %}
           </p>
       </div>
+{% endblock %}
 
-      <!-- Messages -->
-      {% if messages %}
-      <div class="mb-6">
-          {% for message in messages %}
-          <div class="p-4 rounded-lg text-sm {% if message.tags == 'success' %}bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 border border-green-300 dark:border-green-700{% else %}bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-700{% endif %}">
-              {{ message }}
-              <br>
-          </div>
-          {% endfor %}
-      </div>
-      {% endif %}
+{% block content %}
+  <section class="flex-1 min-h-0 p-4 lg:p-6">
+      
 
       <div class="lg:flex">
       <!-- Formulário -->
@@ -121,7 +113,7 @@
                   <button type="submit" class="flex-1 bg-primary-200 hover:bg-primary-400 text-white py-3 px-6 rounded-lg font-medium transition-colors">
                       {% if is_edit %}Atualizar Horário{% else %}Salvar Horário{% endif %}
                   </button>
-                  <a href="{% url 'gestao_ru:hours' %}" class="flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-primary-900 dark:text-gray-100 py-3 px-6 rounded-lg font-medium text-center transition-colors">
+                  <a href="{% url 'gestao_ru:hours' %}" class="border border-primary-200 dark:border-gray-500 flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-primary-900 dark:text-gray-100 py-3 px-6 rounded-lg font-medium text-center transition-colors">
                       Cancelar
                   </a>
               </div>
