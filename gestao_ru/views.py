@@ -1,6 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from usuarios.models import Funcionario, PendingRegistration
-from usuarios.forms import FuncionarioForm
+from usuarios.models import PendingRegistration
 from gestao_ru.models import CardapioAlmoco, CardapioJantar, HorarioFuncionamento, ChavePix
 from gestao_ru.forms import ChavePixForm
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -871,4 +870,10 @@ def aprovacao_detail(request, token):
         'current_page': 'aprovacao',
     }
     return render(request, 'gestao/aprovacao_detail.html', context)
+
+def aprovar_comprovantes_almoco(request):
+    return render(request, 'gestao/aprovar_comprovantes_almoco.html')
+
+def aprovar_comprovantes_jantar(request):
+    return render(request, 'gestao/aprovar_comprovantes_jantar.html')
 

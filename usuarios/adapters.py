@@ -56,6 +56,12 @@ class UFERSAAccountAdapter(DefaultAccountAdapter):
         # Envia email para o fiscal (assíncrono ideal, síncrono por simplicidade)
         self._notify_fiscal(pending, request)
 
+        # Salva dados na sessão para mostrar na página /accounts/inactive/
+        # Armazena strings já formatadas para o template (evita problema do filtro date com string ISO)
+        request.session['pending_registration_email'] = email
+        request.session['pending_registration_date'] = pending.created_at.strftime('%d/%m/%Y %H:%M')
+        request.session['pending_registration_expiry'] = pending.expires_at.strftime('%d/%m/%Y %H:%M')
+
         # Configura e SALVA o user INATIVO (para allauth criar EmailAddress)
         user.email = email
         user.username = email

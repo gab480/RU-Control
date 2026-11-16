@@ -2,7 +2,7 @@
 
 {% block title %}
     <div class="flex-shrink-0">
-        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-4xl font-semibold text-center">
             Carteirinha do RU
         </h1>
     </div>
@@ -15,7 +15,7 @@
 
         <!-- QR Code da Carteirinha - Área flexível que preenche o espaço -->
         <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
-            <div class="w-full max-w-[680px] mx-auto flex-1 min-h-0">
+            <div class="w-full mx-auto flex-1 min-h-0">
                 <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden flex-1 flex flex-col min-h-0">
                     <header class="bg-primary-200 dark:bg-gray-700 px-4 lg:px-6 py-3 lg:py-4 flex-shrink-0 w-full">
                         <div class="flex justify-center items-center gap-4">
@@ -50,7 +50,7 @@
 
                     <!-- Footer com ações -->
                     <footer class="flex-shrink-0 w-full">
-                        <div class="bg-white border-y-2 border-primary-200 dark:bg-gray-800 px-4 lg:px-6 py-3 lg:py-4 border-t border-primary-200 dark:border-gray-700 rounded-xl">
+                        <div class="bg-white border-primary-200 dark:bg-gray-800 px-4 lg:px-6 py-3 lg:py-4 border-t border-primary-200 dark:border-gray-700 rounded-xl">
                             <div class="flex gap-2 justify-center">
                                 {% if carteira_atual and carteira_atual.carteira %}
                                     <a href="{% url 'alunos:upload_carteira' %}" class="bg-primary-200 hover:bg-primary-400 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
@@ -71,10 +71,6 @@
             </div>
         </div>
 
-        <!-- Botão Sair - Altura fixa alinhada com itens do navbar -->
-        <div class="flex-shrink-0 mt-4">
-            {% include 'alunos/sair.html' %}
-        </div>
 
     </div>
 </section>

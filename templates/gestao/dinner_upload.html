@@ -3,7 +3,7 @@
 {% block title %}
 <!-- Header -->
       <div class="flex flex-col justify-center mb-2">
-          <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+          <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-4xl font-semibold text-center">
             Importar planilha de jantar
           </h1>
           <p class="text-center text-primary-400 dark:text-gray-500 mt-2 text-sm">
@@ -38,7 +38,7 @@
 
       <div class="lg:flex">
       <!-- Formulário -->
-      <div class="max-w-full mx-auto">
+      <div class="w-full p-6 mx-auto">
           <form method="post" enctype="multipart/form-data" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 p-6 lg:p-8">
               {% csrf_token %}
 
@@ -78,7 +78,7 @@
       </div>
 
       <!-- Dica de formato -->
-      <div class="mt-8 max-w-2xl mx-auto">
+      <div class="mt-8 max-w-md   mx-auto">
           <details class="bg-white dark:bg-gray-800 border border-primary-200 dark:border-gray-700 rounded-xl p-4">
               <summary class="justify-center cursor-pointer font-medium text-primary-900 dark:text-gray-100 flex items-center gap-2">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -3,7 +3,7 @@
 {% block title %}
     <div class="flex flex-col justify-center mb-2">
           {% if horarios %}
-              <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+              <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-4xl font-semibold text-center">
                   Horários de Funcionamento
               </h1>
               <p class="text-center text-primary-400 dark:text-gray-500 mt-1 text-sm">
@@ -11,7 +11,7 @@
                   • Atualizado: {{ horarios.0.atualizado_em|date:"d/m/Y H:i" }}
               </p>
           {% else %}
-              <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+              <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-4xl font-semibold text-center">
                   Horários de Funcionamento
               </h1>
               <p class="text-center text-primary-400 dark:text-gray-500 mt-2">Nenhum horário configurado</p>
@@ -29,7 +29,7 @@
     <!-- Tabela -->
     <div class="overflow-x-auto">
           <div class="inline-block w-full max-w-4xl lg:max-w-full mx-auto">
-              <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden lg:h-[600px] flex flex-col">
+              <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden flex flex-col">
 
                   <!-- Header tabela -->
                   <div class="bg-primary-200 dark:bg-gray-700 px-4 lg:px-6 py-3 lg:py-4 flex-shrink-0">

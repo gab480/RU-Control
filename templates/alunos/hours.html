@@ -2,21 +2,21 @@
 
 {% block title %}
     <div class="flex-shrink-0">
-        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-4xl font-semibold text-center">
             Horários
         </h1>
     </div>
 {% endblock %}
 
 {% block content %}
-<section class="flex-1 min-h-0 lg:min-h-[630px] p-4 lg:p-6 transition-all mt-6 lg:ml-16">
+<section class="flex-1 min-h-0 lg:min-h-[630px] p-4 lg:p-6 transition-all mt-6">
     <!-- Container principal com altura controlada alinhada ao navbar -->
     <div class="flex flex-col h-full max-h-[630px] overflow-hidden">
 
         {% if horarios %}
         <!-- Horários da Semana - Área flexível que preenche o espaço -->
-        <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
-            <div class="w-full max-w-[680px] mx-auto flex-1 min-h-0">
+        <div class="flex-1 min-h-0 flex flex-col overflow-auto">
+            <div class="w-full mx-auto flex-1 min-h-0">
                 <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden flex-1 flex flex-col min-h-0">
 
                     <!-- Header tabela -->
@@ -73,10 +73,7 @@
         
         {% endif %}
 
-        <!-- Botão Sair - Altura fixa alinhada com itens do navbar -->
-        <div class="flex-shrink-0 mt-4">
-            {% include 'alunos/sair.html' %}
-        </div>
+        
 
     </div>
 </section>

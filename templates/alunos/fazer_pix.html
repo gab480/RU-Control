@@ -2,8 +2,8 @@
 
 {% block title %}
     <div class="flex-shrink-0">
-        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
-            Pagamento PIX
+        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-4xl font-semibold text-center">
+            Pagamento pix
         </h1>
     </div>
 {% endblock %}
@@ -11,17 +11,17 @@
 {% block content %}
 <section class="flex-1 min-h-0 lg:min-h-[630px] p-4 lg:p-6 transition-all mt-6 lg:ml-16">
     <!-- Container principal com altura controlada alinhada ao navbar -->
-    <div class="flex flex-col h-full max-h-[630px] overflow-hidden">
+    <div class="flex flex-col h-full overflow-hidden">
 
         {% if pix %}
         <!-- Chave PIX - Área flexível que preenche o espaço -->
         <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
-            <div class="w-full max-w-[680px] mx-auto flex-1 min-h-0">
+            <div class="w-full mx-auto flex-1 min-h-0">
                 <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden flex-1 flex flex-col min-h-0">
 
                     <!-- Header do card -->
                     <header class="flex justify-center items-center sm:gap-4 bg-primary-200 dark:bg-gray-700 px-4 py-4 flex-shrink-0">
-                        <h2 class="text-white text-center text-lg md:text-xl font-semibold w-full flex items-center justify-center gap-4">Chave Pix Ativa
+                        <h2 class="text-white text-center text-lg md:text-xl font-semibold w-full flex items-center justify-center gap-4">Chave pix Ativa
                             <span class="flex items-center justify-center px-4 py-2 text-sm font-medium bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded-full">
                                 <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
@@ -39,7 +39,7 @@
                                 <!-- Tipo da chave -->
                                 <div>
                                     <label class="block text-xs font-medium text-primary-400 dark:text-gray-500 uppercase tracking-wide mb-2">Tipo da Chave</label>
-                                    <div class="bg-primary-200 dark:bg-gray-700 rounded-lg px-4 h-20 items-center flex justify-center">
+                                    <div class="bg-primary-200 dark:bg-gray-700 rounded-lg px-4 h-16 items-center flex justify-center">
                                         <span class="text-lg font-semibold text-primary-100 dark:text-gray-100">{{ pix.get_tipo_display }}</span>
                                     </div>
                                 </div>
@@ -74,12 +74,41 @@
                                 </p>
                             </div>
 
-                            <!-- Ações -->
-                            <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-                                <a href="{% url 'alunos:home' %}" class="w-full sm:flex-1 sm:max-w-xs bg-primary-200 hover:bg-primary-400 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors text-center">
-                                    Voltar
-                                </a>
-                            </div>
+                            
+                            <section class="flex flex-col sm:flex-row gap-2 sm:gap-6 justify-center">
+                                <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                                    <div class="w-full sm:flex-1 sm:max-w-xs border dark:border-gray-500 border-primary-200 bg-white dark:text-gray-500 dark:bg-gray-800 text-primary-200 px-6 py-3 rounded-lg transition-colors text-center">
+                                        <h2>Valor almoço - R$ 2,50</h2>
+                                    </div>
+                                </div>
+
+                        
+                                <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                                    <div class="w-full sm:flex-1 sm:max-w-xs border dark:border-gray-500 border-primary-200 bg-white dark:text-gray-500 dark:bg-gray-800 text-primary-200 px-6 py-3 rounded-lg transition-colors text-center">
+                                        <h2>Valor jantar - R$ 2,00</h2>
+                                    </div>
+                                </div>
+                            </section>
+                            
+                            <section class="flex flex-col sm:flex-row gap-2 sm:gap-6 justify-center">
+                                <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                                    <a href="{% url 'alunos:comprovante_almoco' %}" class="w-full sm:flex-1 sm:max-w-xs bg-primary-200 hover:bg-primary-400 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors text-center">
+                                        Anexar comprovante do almoço
+                                    </a>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                                    <a href="{% url 'alunos:comprovante_jantar' %}" class="w-full sm:flex-1 sm:max-w-xs bg-primary-200 hover:bg-primary-400 text-white px-6 py-3 rounded-lg text-sm font-medium transition-colors text-center">
+                                        Anexar comprovante do jantar
+                                    </a>
+                                </div>
+                            
+                                <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                                    <a href="{% url 'alunos:home' %}" class="w-full sm:flex-1 sm:max-w-xs border border-primary-200 dark:border-gray-500 flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-primary-900 dark:text-gray-100 px-6 py-3 rounded-lg text-sm font-medium transition-colors text-center">
+                                        Voltar 
+                                    </a>
+                                </div>
+                            </section>
                         </div>
                     </div>
 
@@ -104,10 +133,7 @@
         </div>
         {% endif %}
 
-        <!-- Botão Sair - Altura fixa alinhada com itens do navbar -->
-        <div class="flex-shrink-0 mt-4">
-            {% include 'alunos/sair.html' %}
-        </div>
+    
 
     </div>
 </section>

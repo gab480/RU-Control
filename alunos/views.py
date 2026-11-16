@@ -180,3 +180,9 @@ def delete_carteira(request):
         'current_page': 'delete_carteira',
     }
     return render(request, 'alunos/delete_carteira.html', context)
+
+def comprovante_almoco(request):
+    return render(request, 'alunos/comprovante_almoco.html')
+
+def comprovante_jantar(request):
+    return render(request, 'alunos/comprovante_jantar.html')

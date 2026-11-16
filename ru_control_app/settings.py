@@ -202,12 +202,17 @@ RU_REGISTRATION_EXPIRY_DAYS = 7
 ACCOUNT_EMAIL_VERIFICATION = 'none'
 
 # Usamos email como username (não pedimos username separado)
-ACCOUNT_USERNAME_REQUIRED = False
-ACCOUNT_AUTHENTICATION_METHOD = 'email'
-ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
+ACCOUNT_LOGIN_METHODS = {'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 
 # Form customizado para signup convencional (adiciona campo profissão)
 ACCOUNT_SIGNUP_FORM_CLASS = 'usuarios.forms.PendingRegistrationForm'
+
+# Dicionário de forms para allauth usar (referencia o SIGNUP_FORM_CLASS)
+ACCOUNT_FORMS = {
+    'signup': 'usuarios.forms.PendingRegistrationForm',
+}
 
 # Redirecionar para home após login
 LOGIN_REDIRECT_URL = "/"

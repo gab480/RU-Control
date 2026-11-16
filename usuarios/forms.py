@@ -1,22 +1,46 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
-from .models import Funcionario, PendingRegistration
+from .models import PendingRegistration
 
-
-class FuncionarioForm(forms.ModelForm):
-    class Meta:
-        model = Funcionario
-        fields = ["name", "cpf", "email", "password", "profission"]
-
-
-class PendingRegistrationForm(forms.ModelForm):
+class PendingRegistrationForm(forms.Form):
     """
     Form usado no signup convencional (templates/account/signup.html).
-    - Herda de ModelForm para PendingRegistration
+    - Form puro (não ModelForm) compatível com allauth
     - Adiciona validações de senha (confirmação, força)
-    - Não salva User — salva PendingRegistration com hash da senha
+    - Não salva User — o adapter cria PendingRegistration + User inativo
     """
+    email = forms.EmailField(
+        label='E-mail institucional ou pessoal',
+        widget=forms.EmailInput(attrs={
+            'class': 'w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 '
+                     'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 '
+                     'focus:ring-2 focus:ring-primary-500 focus:border-transparent transition',
+            'placeholder': 'seu@email.com',
+            'autocomplete': 'email',
+        }),
+    )
+    full_name = forms.CharField(
+        label='Nome completo',
+        max_length=150,
+        widget=forms.TextInput(attrs={
+            'class': 'w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 '
+                     'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 '
+                     'focus:ring-2 focus:ring-primary-500 focus:border-transparent transition',
+            'placeholder': 'Nome completo',
+            'autocomplete': 'name',
+        }),
+    )
+    profissao = forms.ChoiceField(
+        label='Profissão / Função no RU',
+        choices=PendingRegistration.Profissao.choices,
+        widget=forms.Select(attrs={
+            'class': 'w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 '
+                     'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 '
+                     'focus:ring-2 focus:ring-primary-500 focus:border-transparent transition',
+        }),
+        help_text='Selecione sua função. Isso ajuda o fiscal a identificar seu papel.',
+    )
     password1 = forms.CharField(
         label='Senha',
         strip=False,
@@ -41,38 +65,9 @@ class PendingRegistrationForm(forms.ModelForm):
         strip=False,
     )
 
-    class Meta:
-        model = PendingRegistration
-        fields = ['email', 'full_name', 'profissao']
-        widgets = {
-            'email': forms.EmailInput(attrs={
-                'class': 'w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 '
-                         'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 '
-                         'focus:ring-2 focus:ring-primary-500 focus:border-transparent transition',
-                'placeholder': 'seu@email.com',
-                'autocomplete': 'email',
-            }),
-            'full_name': forms.TextInput(attrs={
-                'class': 'w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 '
-                         'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 '
-                         'focus:ring-2 focus:ring-primary-500 focus:border-transparent transition',
-                'placeholder': 'Nome completo',
-                'autocomplete': 'name',
-            }),
-            'profissao': forms.Select(attrs={
-                'class': 'w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 '
-                         'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 '
-                         'focus:ring-2 focus:ring-primary-500 focus:border-transparent transition',
-            }),
-        }
-        labels = {
-            'email': 'E-mail institucional ou pessoal',
-            'full_name': 'Nome completo',
-            'profissao': 'Profissão / Função no RU',
-        }
-        help_texts = {
-            'profissao': 'Selecione sua função. Isso ajuda o fiscal a identificar seu papel.',
-        }
+    # Para compatibilidade com allauth
+    _signup_fields = ['email', 'password1', 'password2', 'full_name', 'profissao']
+    by_passkey = False
 
     def clean_email(self):
         email = self.cleaned_data['email'].lower().strip()
@@ -88,7 +83,7 @@ class PendingRegistrationForm(forms.ModelForm):
         # Verifica se já há pendente para este email
         if PendingRegistration.objects.filter(
             email__iexact=email, status=PendingRegistration.Status.PENDENTE
-        ).exclude(pk=self.instance.pk if self.instance.pk else None).exists():
+        ).exclude(pk=self.instance.pk if hasattr(self, 'instance') and self.instance.pk else None).exists():
             raise forms.ValidationError('Já existe uma solicitação pendente para este e-mail.')
         return email
 
@@ -113,28 +108,55 @@ class PendingRegistrationForm(forms.ModelForm):
             raise forms.ValidationError('As senhas não conferem.')
         return password2
 
+    # Métodos exigidos pelo allauth
+    def signup(self, request, user):
+        """Método exigido pelo allauth — não faz nada, adapter controla o fluxo."""
+        pass
+
+    def try_save(self, request):
+        """Método exigido pelo allauth SignupView.form_valid()."""
+        from allauth.account.internal import flows
+        from allauth.account.adapter import get_adapter
+        from allauth.account.models import EmailAddress
+        from allauth.account.utils import setup_user_email
+
+        if getattr(self, 'account_already_exists', False):
+            email = self.cleaned_data.get('email')
+            phone = None
+            resp = flows.signup.prevent_enumeration(request, email=email, phone=phone)
+            return None, resp
+
+        adapter = get_adapter()
+        user = adapter.new_user(request)
+        saved_user = adapter.save_user(request, user, self)
+        if saved_user is not None:
+            user = saved_user
+        self.custom_signup(request, user)
+        setup_user_email(request, user, [EmailAddress(email=user.email)] if user.email else [])
+        return user, None
+
+    def custom_signup(self, request, user):
+        self.signup(request, user)
+
     def save(self, commit=True):
         """
-        Salva PendingRegistration com hash da senha.
-        NÃO cria User — isso acontece só na aprovação.
+        Compatibilidade: não usado no fluxo allauth (adapter.save_user cria o PendingRegistration).
+        Mantido para compatibilidade se chamado diretamente.
         """
-        instance = super().save(commit=False)
-        instance.password_hash = make_password(self.cleaned_data['password1'])
-        # Guarda dados extras para auditoria/recriação
-        instance.form_data = {
-            'email': self.cleaned_data['email'],
-            'full_name': self.cleaned_data['full_name'],
-            'profissao': self.cleaned_data['profissao'],
-        }
+        # Cria PendingRegistration com hash da senha
+        instance = PendingRegistration(
+            email=self.cleaned_data['email'],
+            full_name=self.cleaned_data['full_name'],
+            profissao=self.cleaned_data['profissao'],
+            password_hash=make_password(self.cleaned_data['password1']),
+            form_data={
+                'email': self.cleaned_data['email'],
+                'full_name': self.cleaned_data['full_name'],
+                'profissao': self.cleaned_data['profissao'],
+            }
+        )
         if commit:
             instance.save()
         return instance
 
-    def signup(self, request, user):
-        """
-        Método exigido pelo allauth para forms de signup customizados.
-        Como nós criamos o PendingRegistration no adapter (save_user),
-        este método não precisa fazer nada — o user não é salvo.
-        """
-        # Não faz nada — o fluxo é controlado pelo adapter
-        pass
+
