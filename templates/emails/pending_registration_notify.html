@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova solicitação de cadastro - RU Control</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+        .container { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #1e3a5f 0%, #2d5a8a 100%); color: white; padding: 30px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; }
+        .content { padding: 30px; }
+        .detail-row { display: flex; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #eee; }
+        .detail-label { font-weight: 600; color: #555; width: 160px; flex-shrink: 0; }
+        .detail-value { color: #333; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+        .badge-pendente { background: #fef3c7; color: #92400e; }
+        .btn { display: inline-block; background: #1e3a5f; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; margin-top: 20px; }
+        .btn:hover { background: #2d5a8a; }
+        .footer { background: #f9fafb; padding: 20px; text-align: center; color: #6b7280; font-size: 13px; border-top: 1px solid #eee; }
+        .warning { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px; padding: 16px; margin-top: 20px; color: #92400e; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔔 Nova Solicitação de Acesso</h1>
+            <p style="margin: 10px 0 0; opacity: 0.9;">RU Control - Restaurante Universitário</p>
+        </div>
+
+        <div class="content">
+            <p>Olá,</p>
+            <p>Uma nova solicitação de acesso ao sistema <strong>RU Control</strong> foi recebida e aguarda sua aprovação.</p>
+
+            <h3 style="margin-top: 30px; margin-bottom: 20px; color: #1e3a5f;">Detalhes do solicitante</h3>
+
+            <div class="detail-row">
+                <span class="detail-label">Nome:</span>
+                <span class="detail-value">{{ pending.full_name }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">E-mail:</span>
+                <span class="detail-value">{{ pending.email }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Profissão/Função:</span>
+                <span class="detail-value">
+                    {{ pending.get_profissao_display }}
+                    <span class="badge badge-pendente" style="margin-left: 8px;">Pendente</span>
+                </span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Data da solicitação:</span>
+                <span class="detail-value">{{ pending.created_at|date:"d/m/Y H:i" }}</span>
+            </div>
+            <div class="detail-row" style="border-bottom: none;">
+                <span class="detail-label">Expira em:</span>
+                <span class="detail-value">{{ pending.expires_at|date:"d/m/Y H:i" }} ({{ expiry_days }} dias)</span>
+            </div>
+
+            <div class="warning">
+                <strong>⚠️ Atenção:</strong> Esta solicitação expira em {{ expiry_days }} dias. Após esse período, será marcada como expirada automaticamente.
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="{{ approve_url }}" class="btn">Analisar e Decidir</a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>RU Control - Restaurante Universitário UFERSA Campus Caraúbas</p>
+            <p>Este é um email automático, não responda.</p>
+        </div>
+    </div>
+</body>
+</html>

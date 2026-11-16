@@ -1,10 +1,13 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from usuarios.models import Funcionario
+from usuarios.models import Funcionario, PendingRegistration
 from usuarios.forms import FuncionarioForm
 from gestao_ru.models import CardapioAlmoco, CardapioJantar, HorarioFuncionamento, ChavePix
 from gestao_ru.forms import ChavePixForm
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.models import Group
 from django.contrib import messages
+from django.conf import settings
+from django.utils import timezone
 import pandas as pd
 from datetime import timedelta
 import unicodedata
@@ -788,4 +791,84 @@ def pix_delete(request):
         'current_page': 'pix',
     }
     return render(request, 'gestao/pix_delete_confirm.html', context)
+
+
+# ==========================================
+# APROVAÇÃO DE CADASTROS (apenas fiscal)
+# ==========================================
+
+def _is_fiscal(user):
+    """Verifica se o usuário é o fiscal configurado."""
+    return user.username == getattr(settings, 'RU_FISCAL_USERNAME', 'nutricionista_fiscal')
+
+
+@login_required
+@user_passes_test(_is_fiscal, login_url='account_login')
+def aprovacao_list(request):
+    """Lista de solicitações pendentes de aprovação (apenas fiscal)."""
+    pendentes = PendingRegistration.objects.filter(
+        status=PendingRegistration.Status.PENDENTE
+    ).exclude(
+        expires_at__lt=timezone.now()  # exclui expirados
+    ).order_by('-created_at')
+
+    # Marcar expirados automaticamente
+    expirados = PendingRegistration.objects.filter(
+        status=PendingRegistration.Status.PENDENTE,
+        expires_at__lt=timezone.now()
+    )
+    for p in expirados:
+        p.status = PendingRegistration.Status.EXPIRADO
+        p.save(update_fields=['status'])
+
+    context = {
+        'pendentes': pendentes,
+        'current_page': 'aprovacao',
+    }
+    return render(request, 'gestao/aprovacao_list.html', context)
+
+
+@login_required
+@user_passes_test(_is_fiscal, login_url='account_login')
+def aprovacao_detail(request, token):
+    """Detalhe da solicitação + ações aprovar/rejeitar (apenas fiscal)."""
+    pending = get_object_or_404(PendingRegistration, token=token)
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'aprovar' and pending.can_be_decided:
+            try:
+                user = pending.approve(request.user)
+                # Enviar email de aprovação
+                from usuarios.utils import send_approval_email
+                send_approval_email(pending, user, request)
+                messages.success(request, f'Solicitação de {pending.full_name} aprovada com sucesso!')
+                return redirect('gestao_ru:aprovacao_list')
+            except Exception as e:
+                messages.error(request, f'Erro ao aprovar: {str(e)}')
+
+        elif action == 'rejeitar' and pending.can_be_decided:
+            reason = request.POST.get('rejection_reason', '').strip()
+            if not reason:
+                messages.error(request, 'Motivo da rejeição é obrigatório.')
+            else:
+                try:
+                    pending.reject(request.user, reason)
+                    # Enviar email de rejeição
+                    from usuarios.utils import send_rejection_email
+                    send_rejection_email(pending, request)
+                    messages.success(request, f'Solicitação de {pending.full_name} rejeitada.')
+                    return redirect('gestao_ru:aprovacao_list')
+                except Exception as e:
+                    messages.error(request, f'Erro ao rejeitar: {str(e)}')
+
+        elif not pending.can_be_decided:
+            messages.error(request, 'Esta solicitação não pode mais ser decidida (expirada ou já processada).')
+
+    context = {
+        'pending': pending,
+        'current_page': 'aprovacao',
+    }
+    return render(request, 'gestao/aprovacao_detail.html', context)
 

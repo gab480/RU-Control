@@ -1,0 +1,28 @@
+Sua solicitação foi APROVADA! ✅
+=================================
+
+Olá {{ pending.full_name }},
+
+Boa notícia! Sua solicitação de acesso ao RU Control foi aprovada pelo fiscal.
+
+Sua conta está ativa e pronta para uso.
+---------------------------------------
+
+Credenciais:
+- E-mail: {{ pending.email }}
+- Senha: (a que você definiu no cadastro)
+
+Acesso:
+--------
+Faça login em: {{ login_url }}
+
+Como membro da equipe RU, você tem acesso à área de gestão (/gestao/) para:
+• Gerenciar cardápios (almoço e jantar)
+• Controlar horários de funcionamento
+• Administrar chave PIX
+• Visualizar dashboards e relatórios
+
+Se tiver dúvidas, entre em contato com o fiscal responsável.
+
+---
+RU Control - Restaurante Universitário UFERSA Campus Caraúbas

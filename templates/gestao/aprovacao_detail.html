@@ -1,0 +1,273 @@
+{% extends 'gestao/nav_bar.html' %}
+
+{% block title %}
+<div class="flex justify-center mb-2">
+    <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">Detalhes do solicitação</h1>
+</div>
+{% endblock  %}
+
+{% block content %}
+<main class="flex-1 justify-center">    
+    <header class="w-full max-w-2xl mx-auto mb-6 px-4 flex justify-center">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <div>
+                <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold">
+                    Analisar Solicitação
+                </h1>
+                <p class="text-primary-400 dark:text-gray-400 mt-1">
+                    {{ pending.full_name }} — {{ pending.get_profissao_display }}
+                </p>
+            </div>
+            <a href="{% url 'gestao_ru:aprovacao_list' %}"
+               class="inline-flex items-center gap-1 px-3 py-2 text-sm font-medium bg-primary-200 hover:bg-primary-400 dark:bg-gray-700 dark:hover:bg-gray-600 text-white dark:text-gray-100 rounded-lg transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                Voltar à lista
+            </a>
+        </div>
+    </header>
+
+    <section class="w-full max-w-full mx-auto flex-1 sm:flex justify-center items-center gap-4 px-4">
+        <!-- Card de detalhes -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl w-full shadow-lg border border-primary-200 dark:border-gray-700 overflow-hidden">
+            <div class="p-6">
+                <!-- Header com status -->
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                            {{ pending.full_name }}
+                        </h2>
+                        <p class="text-gray-500 dark:text-gray-400">{{ pending.email }}</p>
+                    </div>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary-200 text-white">
+                        {% if pending.is_expired %}
+                            Expirado
+                        {% elif pending.status == 'aprovado' %}
+                            Aprovado
+                        {% elif pending.status == 'rejeitado' %}
+                            Rejeitado
+                        {% else %}
+                            Pendente
+                        {% endif %}
+                    </span>
+                </div>
+
+                <!-- Grid de informações -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="block text-xs font-medium text-primary-900 dark:text-gray-400 uppercase tracking-wider mb-1">
+                            Profissão / Função
+                        </label>
+                        <p class="text-gray-900 dark:text-gray-100">{{ pending.get_profissao_display }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-primary-900 dark:text-gray-400 uppercase tracking-wider mb-1">
+                            Solicitado em
+                        </label>
+                        <p class="text-gray-900 dark:text-gray-100">{{ pending.created_at|date:"d/m/Y H:i" }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-primary-900 dark:text-gray-400 uppercase tracking-wider mb-1">
+                            Expira em
+                        </label>
+                        <p class="text-gray-900 dark:text-gray-100 {% if pending.is_expired %}text-red-600 dark:text-red-400 font-medium{% endif %}">
+                            {{ pending.expires_at|date:"d/m/Y H:i" }}
+                            {% if pending.is_expired %}(EXPIRADO){% endif %}
+                        </p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-primary-200 dark:text-gray-400 uppercase tracking-wider mb-1">
+                            Status atual
+                        </label>
+                        <p class="text-gray-900 dark:text-gray-100">{{ pending.get_status_display }}</p>
+                    </div>
+                </div>
+
+                <!-- Dados do formulário (JSON) -->
+                {% if pending.form_data %}
+                <div class="border-t border-primary-100 dark:border-gray-700 pt-6 mb-6">
+                    <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">Dados do formulário</h3>
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Nome completo</dt>
+                            <dd class="text-gray-900 dark:text-gray-100 font-medium">{{ pending.form_data.full_name|default:"—" }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">E-mail</dt>
+                            <dd class="text-gray-900 dark:text-gray-100 font-medium">{{ pending.form_data.email|default:"—" }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">Profissão</dt>
+                            <dd class="text-gray-900 dark:text-gray-100 font-medium">{{ pending.form_data.profissao|default:"—" }}</dd>
+                        </div>
+                    </dl>
+                </div>
+                {% endif %}
+
+                {% if pending.can_be_decided %}
+                    <!-- Ações: Aprovar / Rejeitar -->
+                    <div class="border-t border-primary-100 dark:border-gray-700 pt-6">
+                        <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">Decisão</h3>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <!-- Botão Aprovar -->
+                            <form method="post" action="{% url 'gestao_ru:aprovacao_detail' pending.token %}" class="flex-1">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="aprovar">
+                                <button type="submit"
+                                        class="w-full bg-primary-200 hover:bg-primary-400 text-white font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                    Aprovar
+                                </button>
+                            </form>
+
+                            <!-- Botão Rejeitar (abre modal) -->
+                            <button type="button"
+                                    class="w-full sm:flex-1 border border-primary-200 dark:border-gray-500 flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-primary-900 dark:text-gray-100 font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
+                                    onclick="openRejectModal()">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                                Rejeitar
+                            </button>
+                        </div>
+                    </div>                    
+                {% elif pending.status == 'aprovado' %}
+                    <!-- Já aprovado -->
+                    <div class="border-t border-primary-100 dark:border-gray-700 pt-6">
+                        <div class="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg p-4">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-6 h-6 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <div>
+                                    <p class="font-medium text-green-800 dark:text-green-200">Solicitação aprovada</p>
+                                    <p class="text-sm text-green-700 dark:text-green-300">
+                                        Aprovado por {{ pending.decided_by.get_full_name|default:pending.decided_by.username }} em {{ pending.decided_at|date:"d/m/Y H:i" }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% elif pending.status == 'rejeitado' %}
+                    <!-- Já rejeitado -->
+                    <div class="border-t border-primary-100 dark:border-gray-700 pt-6">
+                        <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-6 h-6 text-red-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                </svg>
+                                <div>
+                                    <p class="font-medium text-red-800 dark:text-red-200">Solicitação rejeitada</p>
+                                    <p class="text-sm text-red-700 dark:text-red-300">
+                                        Rejeitado por {{ pending.decided_by.get_full_name|default:pending.decided_by.username }} em {{ pending.decided_at|date:"d/m/Y H:i" }}
+                                    </p>
+                                </div>
+                            </div>
+                            {% if pending.rejection_reason %}
+                            <div class="mt-3 p-3 bg-red-100 dark:bg-red-900/50 rounded-lg">
+                                <p class="text-sm font-medium text-red-800 dark:text-red-200 mb-1">Motivo:</p>
+                                <p class="text-sm text-red-700 dark:text-red-300 whitespace-pre-wrap">{{ pending.rejection_reason }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% elif pending.is_expired %}
+                    <!-- Expirado -->
+                    <div class="border-t border-primary-100 dark:border-gray-700 pt-6">
+                        <div class="bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-6 h-6 text-yellow-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <div>
+                                    <p class="font-medium text-yellow-800 dark:text-yellow-200">Solicitação expirada</p>
+                                    <p class="text-sm text-yellow-700 dark:text-yellow-300">
+                                        Expirou em {{ pending.expires_at|date:"d/m/Y H:i" }}. Não é mais possível decidir.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+
+         <!-- Modal Rejeição -->
+        <div id="rejectModal" class="z-50 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="rejectModalTitle">
+            <div class="flex min-h-full items-center justify-center p-4">
+                <!-- Overlay -->
+                <div class="bg-black/50 transition-opacity" onclick="closeRejectModal()"></div>
+
+                <!-- Modal -->
+                <div class="relative w-full max-w-md bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-primary-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between p-4 border-b border-primary-100 dark:border-gray-700">
+                        <h3 id="rejectModalTitle" class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                            Rejeitar solicitação
+                        </h3>
+                        <button type="button" class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300" onclick="closeRejectModal()">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <form method="post" action="{% url 'gestao_ru:aprovacao_detail' pending.token %}" class="p-4 space-y-4">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="rejeitar">
+
+                        <div>
+                            <label for="rejection_reason" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Motivo da rejeição <span class="text-red-500">*</span>
+                            </label>
+                            <textarea name="rejection_reason" id="rejection_reason" rows="4" required
+                                    class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition resize-none"
+                                    placeholder="Explique o motivo da rejeição..."></textarea>
+                            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Este motivo será enviado por e-mail ao solicitante.</p>
+                        </div>
+
+                        <div class="flex gap-3 pt-2">
+                            <button type="button"
+                                    class="flex-1 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-gray-100 font-medium py-2.5 px-4 rounded-lg transition-colors"
+                                    onclick="closeRejectModal()">
+                                Cancelar
+                            </button>
+                            <button type="submit"
+                                    class="flex-1 bg-primary-200 hover:bg-primary-400 text-white font-medium py-2.5 px-4 rounded-lg transition-colors">
+                                Confirmar rejeição
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+   
+</main>
+    <script>
+        function openRejectModal() {
+            document.getElementById('rejectModal').classList.remove('hidden');
+            document.getElementById('rejectModal').classList.add('flex');
+            document.getElementById('rejection_reason').focus();
+        }
+
+        function closeRejectModal() {
+            document.getElementById('rejectModal').classList.add('hidden');
+            document.getElementById('rejectModal').classList.remove('flex');
+            document.getElementById('rejection_reason').value = '';
+        }
+
+        // Fechar com ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeRejectModal();
+            }
+        });
+    </script>
+{% endblock %}

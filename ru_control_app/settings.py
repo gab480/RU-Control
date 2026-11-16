@@ -179,15 +179,55 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
-# ACCOUNT_FORMS = {'signup': 'usuarios.forms.MyCustomSignupForm'}
-# Não exige verificação de e-mail para o usuário logar
+# ==========================================
+# RU Control - Registro com Aprovação
+# ==========================================
+
+# Username do usuário fiscal que pode aprovar cadastros
+# Crie este user via: python manage.py createsuperuser --username nutricionista_fiscal --email fiscal@ufersa.edu.br
+RU_FISCAL_USERNAME = 'nutricionista_fiscal'
+
+# Dias para expiração de solicitação pendente (padrão: 7)
+# Altere aqui sem mexer no código se precisar ajustar no futuro
+RU_REGISTRATION_EXPIRY_DAYS = 7
+
+# Email do fiscal para notificações (opcional, fallback para user acima)
+# RU_FISCAL_EMAIL = 'nutricionista.fiscal@ufersa.edu.br'
+
+# ==========================================
+# Allauth - Configurações de Conta
+# ==========================================
+
+# Não exige verificação de e-mail (aprovação feita pelo fiscal)
 ACCOUNT_EMAIL_VERIFICATION = 'none'
 
-# project/settings.py:
-# ACCOUNT_ADAPTER = 'project.users.adapter.MyAccountAdapter'
+# Usamos email como username (não pedimos username separado)
+ACCOUNT_USERNAME_REQUIRED = False
+ACCOUNT_AUTHENTICATION_METHOD = 'email'
+ACCOUNT_EMAIL_REQUIRED = True
 
-#Redirecionar para home
+# Form customizado para signup convencional (adiciona campo profissão)
+ACCOUNT_SIGNUP_FORM_CLASS = 'usuarios.forms.PendingRegistrationForm'
+
+# Redirecionar para home após login
 LOGIN_REDIRECT_URL = "/"
+
+# ==========================================
+# Email Backend (Console em dev, SMTP em prod)
+# ==========================================
+if DEBUG:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+    DEFAULT_FROM_EMAIL = 'RU Control <noreply@rucontrol.local>'
+else:
+    # Configurações de produção (exemplo)
+    # EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    # EMAIL_HOST = 'smtp.gmail.com'
+    # EMAIL_PORT = 587
+    # EMAIL_USE_TLS = True
+    # EMAIL_HOST_USER = 'gluan6476@email.com'
+    # EMAIL_HOST_PASSWORD = 'caraubas'
+    # DEFAULT_FROM_EMAIL = 'RU Control <noreply@seudominio.com>'
+    pass
 
 
 

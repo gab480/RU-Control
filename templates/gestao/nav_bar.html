@@ -107,6 +107,12 @@
                         <a href="{% url 'gestao_ru:dinner' %}">
                             <span class="px-11 py-2 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Cardápio do jantar</span>
                         </a>
+
+                        {% if request.user.username == 'nutricionista_fiscal' or request.user.groups.all.0.name == 'FiscaisRU' %}
+                        <a href="{% url 'gestao_ru:aprovacao_list' %}">
+                            <span class="px-11 py-2 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Aprovar cadastros</span>
+                        </a>
+                        {% endif %}
                     </div>
                     </div>
                 </div>
@@ -150,6 +156,28 @@
 
                     </div>
                 </div>
+
+                <!--Aprovação section (apenas fiscal)-->
+                {% if request.user.username == 'nutricionista_fiscal' or request.user.groups.all.0.name == 'FiscaisRU' %}                
+                <a href="{% url 'gestao_ru:aprovacao_list' %}" class="hidden sm:flex">
+                    <div class=" relative group lg:w-full {% if current_page != 'aprovacao_list' %} dark:hover:text-primary-100 dark:hover:bg-gray-700 dark:hover:border-gray-600 hover:bg-primary-300
+                    rounded-xl hover:border-[2px] hover:border-primary-400 transition-all duration-320 {% endif %} transition-all duration-320">
+
+                            <i class="fa fa-user-check p-[8px] text-[25px] {% if current_page == 'arovacao_list' %} dark:text-primary-100 dark:bg-gray-700 dark:border-gray-600 bg-primary-300 border-[2px] border-primary-400 rounded-xl {% endif %}" aria-hidden="true" id="home"></i>
+
+                        <div class="left-4 -translate-x-16 lg:translate-x-0 transform -trangray-x-1/2 absolute lg:trangray-x-[px] lg:left-full lg:top-0 hidden group-hover:flex border-4 border-primary-400
+                        flex-col bg-primary-400 text-primary-100 text-6 rounded-xl p-1 text-[18px] whitespace-nowrap shadow-lg z-10 font-semibold transition-all
+                        dark:bg-gray-700 dark:border-gray-700">
+
+                            <span class="px-11 py-0 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">
+                                Aprovar cadastros
+                                {% with pendentes_count=0 %}{% endwith %}
+                            </span>
+
+                        </div>
+                    </div>
+                </a>
+                {% endif %}
 
             <form id="logout-form" method="post" action="{% url 'account_logout' %}" style="display: none;">
                 {% csrf_token %}

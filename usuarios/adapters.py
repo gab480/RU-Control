@@ -1,35 +1,105 @@
-from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 from allauth.account.adapter import DefaultAccountAdapter
+from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 from allauth.exceptions import ImmediateHttpResponse
+from django.contrib.auth.models import Group
+from django.contrib.auth import get_user_model
 from django.shortcuts import redirect
 from django.contrib import messages
 from django.urls import reverse
+from django.conf import settings
+
+
+class UFERSAAccountAdapter(DefaultAccountAdapter):
+    """
+    Adapter para cadastro CONVENCIONAL (email/senha).
+    Intercepta o save_user: cria PendingRegistration + salva User INATIVO (para allauth criar EmailAddress).
+    O user só fica ativo após aprovação do fiscal.
+    """
+
+    def is_open_for_signup(self, request):
+        # Cadastro convencional sempre aberto (vai para aprovação)
+        return True
+
+    def save_user(self, request, user, form, commit=True):
+        """
+        O allauth chama isto após validar o form.
+        - user: instância User (pode ser commit=False)
+        - form: nosso PendingRegistrationForm (cleaned_data pronto)
+
+        Estratégia:
+        1. Cria PendingRegistration com hash da senha
+        2. Salva User INATIVO (is_active=False) para allauth poder criar EmailAddress
+        3. Envia email para o fiscal
+        4. User só será ativado quando fiscal aprovar
+        """
+        # Extrai dados do form (já validado)
+        email = form.cleaned_data['email'].lower().strip()
+        full_name = form.cleaned_data['full_name'].strip()
+        profissao = form.cleaned_data['profissao']
+
+        # Cria PendingRegistration com hash da senha
+        from .models import PendingRegistration
+        from django.contrib.auth.hashers import make_password
+
+        pending = PendingRegistration.objects.create(
+            email=email,
+            full_name=full_name,
+            profissao=profissao,
+            password_hash=make_password(form.cleaned_data['password1']),
+            form_data={
+                'email': email,
+                'full_name': full_name,
+                'profissao': profissao,
+            }
+        )
+
+        # Envia email para o fiscal (assíncrono ideal, síncrono por simplicidade)
+        self._notify_fiscal(pending, request)
+
+        # Configura e SALVA o user INATIVO (para allauth criar EmailAddress)
+        user.email = email
+        user.username = email
+        user.first_name = full_name.split()[0] if full_name else ''
+        user.last_name = ' '.join(full_name.split()[1:]) if len(full_name.split()) > 1 else ''
+        user.is_active = False  # IMPORTANTE: inativo até aprovação do fiscal
+        user.is_staff = False
+        user.set_unusable_password()  # senha real está no PendingRegistration
+
+        if commit:
+            user.save()
+
+        return user
+
+    def _notify_fiscal(self, pending, request):
+        """Envia email de notificação para o fiscal."""
+        from .utils import send_pending_registration_email
+        try:
+            send_pending_registration_email(pending, request)
+        except Exception:
+            # Log mas não quebra o fluxo do usuário
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.exception('Falha ao enviar email de notificação para fiscal')
 
 
 class UFERSASocialAccountAdapter(DefaultSocialAccountAdapter):
     """
-    Permite login social APENAS para emails @alunos.ufersa.edu.br
-    Usuários criados via social login são ALUNOS (is_staff=False)
+    Adapter para cadastro SOCIAL (Google OAuth).
+    APENAS @alunos.ufersa.edu.br — cria User ativo direto no grupo AlunosRU.
     """
 
     # Domínios permitidos para alunos
     DOMINIOS_PERMITIDOS = [
         'alunos.ufersa.edu.br',
-        # Adicione outros se necessário: 'ufersa.edu.br', 'docentes.ufersa.edu.br'
     ]
 
     def is_open_for_signup(self, request, sociallogin):
-        """
-        Chamado ANTES de criar o usuário.
-        Retorna True = permite, False = bloqueia.
-        """
         email = self._extrair_email(sociallogin)
 
         if not email:
-            return False  # Sem email = bloqueia
+            return False
 
         if not self._email_permitido(email):
-            # Adiciona mensagem de erro amigável
             messages.error(
                 request,
                 f'Acesso restrito: apenas emails institucionais @alunos.ufersa.edu.br '
@@ -37,13 +107,9 @@ class UFERSASocialAccountAdapter(DefaultSocialAccountAdapter):
             )
             return False
 
-        return True  # Email válido = permite
+        return True
 
     def pre_social_login(self, request, sociallogin):
-        """
-        Chamado APÓS autenticação no Google, ANTES de logar/criar usuário.
-        Útil para conectar conta social a usuário existente.
-        """
         email = self._extrair_email(sociallogin)
 
         if not self._email_permitido(email):
@@ -56,10 +122,8 @@ class UFERSASocialAccountAdapter(DefaultSocialAccountAdapter):
 
     def _extrair_email(self, sociallogin):
         """Extrai email do sociallogin (funciona para Google e outros)"""
-        # extra_data vem do provider (Google)
         email = sociallogin.account.extra_data.get('email')
 
-        # Fallback: EmailAddress verificado
         if not email:
             from allauth.account.models import EmailAddress
             email_addr = EmailAddress.objects.filter(
@@ -68,78 +132,32 @@ class UFERSASocialAccountAdapter(DefaultSocialAccountAdapter):
             if email_addr:
                 email = email_addr.email
 
-        return email.lower() if email else None
+        return email.strip().lower() if email else None
 
     def _email_permitido(self, email):
         """Verifica se email termina com domínio permitido"""
         if not email:
             return False
+        email = email.strip().lower()
         return any(email.endswith(f'@{dominio}') for dominio in self.DOMINIOS_PERMITIDOS)
 
     def _conectar_usuario_existente(self, request, sociallogin, email):
-        """
-        Se aluno já tem cadastro local (raro), conecta a conta social.
-        Evita duplicatas.
-        """
-        from django.contrib.auth import get_user_model
-        User = get_user_model()
-
+        """Se aluno já tem cadastro local, conecta a conta social."""
         try:
-            user = User.objects.get(email__iexact=email)
-            # Conecta a conta social a este usuário
+            user = get_user_model().objects.get(email__iexact=email)
             sociallogin.connect(request, user)
-        except User.DoesNotExist:
-            pass  # Usuário novo, será criado normalmente
+        except get_user_model().DoesNotExist:
+            pass
 
     def save_user(self, request, sociallogin, form=None):
-        """
-        Personaliza criação do usuário aluno.
-        Define is_staff=False, username único, etc.
-        """
         user = super().save_user(request, sociallogin, form)
-
-        # Garante configurações de ALUNO (não staff)
+        # Configura aluno: ativo, não staff, grupo read-only
+        user.is_active = True
         user.is_staff = False
         user.is_superuser = False
+        user.username = user.email
 
-        # Gera username único baseado no email
-        if not user.username:
-            base_username = user.email.split('@')[0]
-            username = base_username
-            counter = 1
-            while User.objects.filter(username=username).exists():
-                username = f"{base_username}{counter}"
-                counter += 1
-            user.username = username
-
-        user.save()
+        grupo, _ = Group.objects.get_or_create(name='AlunosRU')
+        user.groups.add(grupo)
+        user.save(update_fields=['is_active', 'is_staff', 'is_superuser', 'username'])
         return user
-
-
-class UFERSAAccountAdapter(DefaultAccountAdapter):
-    """
-    Adapter para autenticação LOCAL (email/senha tradicional).
-    Usuários criados via signup local são EQUIPE RU (is_staff=True).
-    """
-
-    def save_user(self, request, user, form, commit=True):
-        """
-        Personaliza criação do usuário via cadastro local.
-        Define is_staff=True para equipe do RU.
-        """
-        user = super().save_user(request, user, form, commit=False)
-
-        # Garante configurações de EQUIPE RU (staff)
-        user.is_staff = True
-        user.is_superuser = False  # Apenas superuser manual no admin
-
-        if commit:
-            user.save()
-        return user
-
-    def is_open_for_signup(self, request):
-        """
-        Permite cadastro local (equipe RU).
-        Pode restringir se necessário no futuro.
-        """
-        return True

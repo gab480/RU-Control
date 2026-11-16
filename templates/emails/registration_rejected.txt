@@ -1,0 +1,19 @@
+Solicitação não aprovada
+========================
+
+Olá {{ pending.full_name }},
+
+Infelizmente sua solicitação de acesso ao RU Control não foi aprovada.
+
+Motivo:
+-------
+{{ pending.rejection_reason }}
+
+O que você pode fazer:
+----------------------
+• Se acredita que houve engano, entre em contato com o fiscal do RU
+• Se você é estudante da UFERSA, use "Entrar com Google" com seu email @alunos.ufersa.edu.br
+• Pode tentar uma nova solicitação no futuro, se sua situação mudar
+
+---
+RU Control - Restaurante Universitário UFERSA Campus Caraúbas

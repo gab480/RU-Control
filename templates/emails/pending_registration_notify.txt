@@ -1,0 +1,26 @@
+Nova solicitação de cadastro no RU Control
+============================================
+
+Olá,
+
+Uma nova solicitação de acesso ao sistema RU Control foi recebida e aguarda sua aprovação.
+
+Detalhes do solicitante:
+------------------------
+Nome: {{ pending.full_name }}
+E-mail: {{ pending.email }}
+Profissão/Função: {{ pending.get_profissao_display }}
+Data da solicitação: {{ pending.created_at|date:"d/m/Y H:i" }}
+Expira em: {{ pending.expires_at|date:"d/m/Y H:i" }} ({{ expiry_days }} dias)
+
+Ação necessária:
+----------------
+Acesse o link abaixo para analisar e decidir:
+
+{{ approve_url }}
+
+⚠️ Esta solicitação expira em {{ expiry_days }} dias. Após esse período, será marcada como expirada automaticamente.
+
+---
+RU Control - Restaurante Universitário UFERSA Campus Caraúbas
+Este é um email automático, não responda.

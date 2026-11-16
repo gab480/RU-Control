@@ -157,7 +157,7 @@
 
                 <!--Hours section-->
                 <a href="{% url 'alunos:hours' %}">
-                <div class="hidden sm:flex relative group lg:w-full {% if current_page not in 'lunch,dinner' %} dark:hover:text-primary-100 dark:hover:bg-gray-700 dark:hover:border-gray-600 hover:bg-primary-300 rounded-xl hover:border-[2px] hover:border-primary-400 transition-all duration-320 {% endif %}">
+                <div class="hidden sm:flex relative group lg:w-full {% if current_page != 'hours' %} dark:hover:text-primary-100 dark:hover:bg-gray-700 dark:hover:border-gray-600 hover:bg-primary-300 rounded-xl hover:border-[2px] hover:border-primary-400 transition-all duration-320 {% endif %}">
 
                     <i class="bi bi-clock-fill p-[8px] text-[32px] {% if current_page == 'hours' %} dark:text-primary-100 dark:bg-gray-700 dark:border-gray-600 bg-primary-300 border-[2px] border-primary-400 rounded-xl {% endif %}"></i>
                     
