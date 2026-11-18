@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Comprovante PIX - RU Control</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f3f4f6;">
+    <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+        <!-- Card Principal -->
+        <div style="background: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); overflow: hidden;">
+            <!-- Header -->
+            <div style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); padding: 32px 24px; text-align: center;">
+                <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 700;">🧾 Novo Comprovante PIX</h1>
+                <p style="margin: 8px 0 0; color: #dbeafe; font-size: 14px;">RU Control - Restaurante Universitário</p>
+            </div>
+
+            <!-- Conteúdo -->
+            <div style="padding: 32px 24px;">
+                <p style="margin: 0 0 16px; color: #374151; font-size: 16px; line-height: 1.6;">Olá,</p>
+                <p style="margin: 0 0 24px; color: #374151; font-size: 16px; line-height: 1.6;">Um novo comprovante de pagamento PIX foi enviado por um aluno e aguarda análise da equipe.</p>
+
+                <!-- Detalhes -->
+                <div style="background: #f9fafb; border-radius: 8px; padding: 20px; margin-bottom: 24px; border: 1px solid #e5e7eb;">
+                    <h2 style="margin: 0 0 16px; color: #111827; font-size: 16px; font-weight: 600;">📋 Detalhes do Comprovante</h2>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="padding: 8px 0; color: #6b7280; font-size: 14px; font-weight: 500; width: 30%;">Aluno:</td>
+                            <td style="padding: 8px 0; color: #111827; font-size: 14px;">{{ comprovante.aluno.get_full_name|default:comprovante.aluno.username }}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; color: #6b7280; font-size: 14px; font-weight: 500;">E-mail:</td>
+                            <td style="padding: 8px 0; color: #111827; font-size: 14px;">{{ comprovante.aluno.email }}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; color: #6b7280; font-size: 14px; font-weight: 500;">Refeição:</td>
+                            <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 600;">{{ comprovante.get_tipo_refeicao_display }}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; color: #6b7280; font-size: 14px; font-weight: 500;">Valor:</td>
+                            <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 600;">{{ valor }}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; color: #6b7280; font-size: 14px; font-weight: 500;">Data/Hora:</td>
+                            <td style="padding: 8px 0; color: #111827; font-size: 14px;">{{ comprovante.criado_em|date:"d/m/Y H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; color: #6b7280; font-size: 14px; font-weight: 500;">Arquivo:</td>
+                            <td style="padding: 8px 0; color: #111827; font-size: 14px;">{{ comprovante.nome_original }}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px 0; color: #6b7280; font-size: 14px; font-weight: 500;">Tamanho:</td>
+                            <td style="padding: 8px 0; color: #111827; font-size: 14px;">{{ comprovante.tamanho_bytes|filesizeformat }}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- Ação -->
+                <div style="text-align: center; margin-bottom: 24px;">
+                    <a href="{{ admin_url }}" style="display: inline-block; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: #ffffff; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);">🔍 Acessar Painel de Gestão</a>
+                </div>
+
+                <!-- Alerta -->
+                <div style="background: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px; padding: 16px; margin-bottom: 24px;">
+                    <p style="margin: 0; color: #92400e; font-size: 14px;"><strong>⚠️ Atenção:</strong> Comprovantes pendentes expiram automaticamente após 15 dias.</p>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div style="background: #f9fafb; border-top: 1px solid #e5e7eb; padding: 20px 24px; text-align: center;">
+                <p style="margin: 0 0 8px; color: #6b7280; font-size: 13px;">RU Control - Restaurante Universitário UFERSA Campus Caraúbas</p>
+                <p style="margin: 0; color: #9ca3af; font-size: 12px;">Este é um email automático, não responda.</p>
+            </div>
+        </div>
+
+        <!-- Footer externo -->
+        <p style="text-align: center; color: #9ca3af; font-size: 12px; margin-top: 16px;">© 2024 RU Control. Todos os direitos reservados.</p>
+    </div>
+</body>
+</html>

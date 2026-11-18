@@ -3,7 +3,7 @@
 {% block title %}
 <!-- Header -->
     <div class="flex flex-col justify-center mb-2">
-        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+        <h1 class="text-primary-200 dark:text-gray-500 text-lg sm:text-xl md:text-2xl lg:text-3xl font-semibold text-center">
             <i class="fa-solid fa-triangle-exclamation mr-2"></i>Excluir QR Code da Carteirinha
         </h1>
         <p class="text-center text-primary-200 dark:text-gray-500 mt-2 text-sm">
@@ -17,8 +17,7 @@
     <!-- Container principal com altura controlada alinhada ao navbar -->
     <div class="flex flex-col h-full max-h-[630px] overflow-hidden">
 
-        
-        {% if carteira_atual %}
+        {% if carteira and carteira.arquivo %}
         <!-- Detalhes da carteirinha - Área flexível que preenche o espaço -->
         <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
             <div class="w-full mx-auto flex-1 min-h-0">
@@ -31,15 +30,12 @@
                     <div class="flex-1 min-h-0 p-4 lg:p-6 overflow-y-auto">
                         <div class="text-sm text-center mb-4">
                             <span class="text-primary-900 dark:text-gray-400">Arquivo:</span>
-                            <span class="ml-2 font-mono text-xs text-primary-900 dark:text-gray-400">{{ carteira_atual.carteira.name|cut:"carteiras/" }}</span>
+                            <span class="ml-2 font-mono text-xs text-primary-900 dark:text-gray-400">{{ carteira.arquivo.name|cut:"carteiras/" }}</span>
                         </div>
 
-                        {% if carteira_atual.carteira %}
-                        <!-- QR Code menor para caber no layout -->
                         <div class="mb-4 text-center">
-                            <img src="{{ carteira_atual.carteira.url }}" alt="QR Code atual" class="max-w-[160px] h-auto rounded-lg border border-primary-200 dark:border-gray-700 mx-auto">
+                            <img src="{{ carteira.arquivo.url }}" alt="QR Code atual" class="max-w-[160px] h-auto rounded-lg border border-primary-200 dark:border-gray-700 mx-auto">
                         </div>
-                        {% endif %}
 
                         <div class="p-3 bg-primary-200 dark:border-red-700 rounded-lg flex-shrink-0">
                             <p class="text-white text-sm">
@@ -86,7 +82,6 @@
         </div>
         {% endif %}
 
-        
     </div>
 </section>
 {% endblock %}

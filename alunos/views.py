@@ -4,7 +4,9 @@ from django.utils import timezone
 from django.contrib.auth.decorators import login_required
 from gestao_ru.models import CardapioAlmoco, CardapioJantar, HorarioFuncionamento, ChavePix
 from gestao_ru.views import ler_planilha_almoco, ler_planilha_jantar
-from .models import Carteira
+from .models import Carteira, ComprovantePix
+from .forms import CarteiraForm, ComprovantePixForm
+from usuarios.utils import send_novo_comprovante_notify
 
 
 @login_required
@@ -101,8 +103,12 @@ def menu_dinner(request):
 
 @login_required
 def info(request):
-    carteira_atual = Carteira.objects.order_by('-id').first()
-    return render(request, 'alunos/info.html', {'current_page': 'info', 'carteira_atual': carteira_atual})
+    """Exibe a carteirinha do aluno logado"""
+    try:
+        carteira = request.user.carteira
+    except Carteira.DoesNotExist:
+        carteira = None
+    return render(request, 'alunos/info.html', {'current_page': 'info', 'carteira': carteira})
 
 def hours(request):
     # Pega todos os horários publicados, ordenados por dia da semana
@@ -129,32 +135,23 @@ def fazer_pix(request):
 
 @login_required
 def upload_carteira(request):
-    # Busca a carteirinha existente (mais recente)
-    carteira_atual = Carteira.objects.order_by('-id').first()
+    """Upload ou atualização da carteirinha do aluno logado"""
+    # get_or_create garante 1:1 - cria se não existe
+    carteira, created = Carteira.objects.get_or_create(aluno=request.user)
 
     if request.method == 'POST':
-        arquivo = request.FILES.get('carteira')
-
-        if not arquivo and not carteira_atual:
-            messages.error(request, 'Selecione um arquivo')
-        else:
-            if carteira_atual:
-                # Atualiza a existente
-                if arquivo:
-                    # Remove arquivo antigo se houver novo
-                    if carteira_atual.carteira:
-                        carteira_atual.carteira.delete(save=False)
-                    carteira_atual.carteira = arquivo
-                carteira_atual.save()
-                messages.success(request, 'QR Code atualizado com sucesso')
-            else:
-                # Cria nova
-                Carteira.objects.create(carteira=arquivo)
-                messages.success(request, 'Carteirinha anexada com sucesso')
+        form = CarteiraForm(request.POST, request.FILES, instance=carteira)
+        if form.is_valid():
+            # ModelForm substitui o arquivo automaticamente
+            form.save()
+            messages.success(request, 'Carteirinha salva com sucesso!')
             return redirect('alunos:info')
+    else:
+        form = CarteiraForm(instance=carteira)
 
     context = {
-        'carteira_atual': carteira_atual,
+        'form': form,
+        'carteira': carteira,
         'current_page': 'upload_carteira',
     }
     return render(request, 'alunos/upload_carteira.html', context)
@@ -164,25 +161,77 @@ def upload_carteira(request):
 
 @login_required
 def delete_carteira(request):
-    carteira_atual = Carteira.objects.order_by('-id').first()
+    """Exclui a carteirinha do aluno logado"""
+    try:
+        carteira = request.user.carteira
+    except Carteira.DoesNotExist:
+        messages.info(request, 'Você não tem carteirinha para excluir.')
+        return redirect('alunos:info')
 
     if request.method == 'POST':
-        if carteira_atual:
-            # Remove arquivo físico
-            if carteira_atual.carteira:
-                carteira_atual.carteira.delete(save=False)
-            carteira_atual.delete()
-            messages.success(request, 'Carteirinha excluída com sucesso!')
+        # Remove arquivo físico
+        if carteira.arquivo:
+            carteira.arquivo.delete(save=False)
+        carteira.delete()
+        messages.success(request, 'Carteirinha excluída com sucesso!')
         return redirect('alunos:info')
 
     context = {
-        'carteira_atual': carteira_atual,
+        'carteira': carteira,
         'current_page': 'delete_carteira',
     }
     return render(request, 'alunos/delete_carteira.html', context)
 
+@login_required
 def comprovante_almoco(request):
-    return render(request, 'alunos/comprovante_almoco.html')
+    """Upload comprovante PIX - Almoço"""
+    return _comprovante_pix(request, 'almoco')
 
+
+@login_required
 def comprovante_jantar(request):
-    return render(request, 'alunos/comprovante_jantar.html')
+    """Upload comprovante PIX - Jantar"""
+    return _comprovante_pix(request, 'jantar')
+
+
+def _comprovante_pix(request, tipo_refeicao):
+    """Lógica compartilhada para upload de comprovante"""
+    from django.utils import timezone
+    from datetime import date
+
+    # Verifica se já tem comprovante pendente/aprovado hoje
+    hoje = date.today()
+    existente = ComprovantePix.objects.filter(
+        aluno=request.user,
+        tipo_refeicao=tipo_refeicao,
+        criado_em__date=hoje,
+        status__in=['pendente', 'aprovado']
+    ).first()
+
+    if existente:
+        messages.info(request, f'Você já enviou comprovante para {tipo_refeicao} hoje ({existente.get_status_display()}).')
+        return redirect('alunos:fazer_pix')
+
+    if request.method == 'POST':
+        form = ComprovantePixForm(request.POST, request.FILES, aluno=request.user, tipo_refeicao=tipo_refeicao)
+        if form.is_valid():
+            comprovante = form.save()
+            # Notificar equipe (fire-and-forget)
+            send_novo_comprovante_notify(comprovante)
+            messages.success(request, 'Comprovante enviado com sucesso! Aguardando aprovação da equipe do RU.')
+            return redirect('alunos:fazer_pix')
+    else:
+        form = ComprovantePixForm(aluno=request.user, tipo_refeicao=tipo_refeicao)
+
+    valor = 'R$ 2,50' if tipo_refeicao == 'almoco' else 'R$ 2,00'
+    tipo_display = 'Almoço' if tipo_refeicao == 'almoco' else 'Jantar'
+
+    context = {
+        'form': form,
+        'tipo_refeicao': tipo_refeicao,
+        'tipo_display': tipo_display,
+        'valor': valor,
+        'current_page': f'comprovante_{tipo_refeicao}',
+    }
+    template = f'alunos/comprovante_{tipo_refeicao}.html'
+    return render(request, template, context)

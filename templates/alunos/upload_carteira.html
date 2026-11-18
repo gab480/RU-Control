@@ -3,7 +3,7 @@
 {% block title %}
 <!-- Header -->
     <div class="flex flex-col justify-center mb-2">
-        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+        <h1 class="text-primary-200 dark:text-gray-500 text-lg sm:text-xl md:text-2xl lg:text-3xl font-semibold text-center">
             Anexar QR Code da Carteirinha
         </h1>
         <p class="text-center text-primary-400 dark:text-gray-500 mt-2 text-sm">
@@ -15,29 +15,23 @@
 {% block content %}
 <section class="flex-1 min-h-0 p-4 lg:p-6 transition-all mt-6">
 
-    
-
-    
+    <div class="sm:flex gap-6">
     <!-- Carteirinha atual (se existir) -->
-    {% if carteira_atual %}
-    <div class="lg:flex justify-center">
-    <div class="lg:flex lg:grid lg:grid-cols-2 ">
+    {% if carteira and carteira.arquivo %}
     <div class="mb-6 p-4 bg-primary-50 w-full dark:bg-gray-800 border border-primary-200 dark:border-gray-700 rounded-xl">
         <h3 class="text-primary-900 dark:text-gray-100 font-semibold mb-2">Carteirinha Atual</h3>
         <div class="text-sm">
             <span class="text-primary-900 dark:text-gray-400">Arquivo:</span>
-            <span class="ml-2 font-mono text-xs text-primary-900 dark:text-gray-400">{{ carteira_atual.carteira.name|cut:"carteiras/" }}</span>
+            <span class="ml-2 font-mono text-xs text-primary-900 dark:text-gray-400">{{ carteira.arquivo.name|cut:"carteiras/" }}</span>
         </div>
-        {% if carteira_atual.carteira %}
         <div class="mt-3 flex justify-center">
-            <img src="{{ carteira_atual.carteira.url }}" alt="QR Code atual" class="max-w-xs h-auto rounded-lg border border-primary-200 dark:border-gray-700 p-6">
+            <img src="{{ carteira.arquivo.url }}" alt="QR Code atual" class="h-auto rounded-lg border border-primary-200 dark:border-gray-700 p-6">
         </div>
-        {% endif %}
     </div>
     {% endif %}
 
     <!-- Formulário -->
-    <div class="w-full mx-auto lg:ml-16">
+    <div class="w-full mx-auto">
         <form method="post" enctype="multipart/form-data" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 p-6 lg:p-8">
             {% csrf_token %}
 
@@ -49,33 +43,34 @@
                 <div class="border-2 border-dashed border-primary-200 dark:border-gray-700 rounded-xl p-8 text-center hover:border-primary-400 dark:hover:border-primary-500 transition-colors relative" id="dropzone">
                     <svg class="w-12 h-12 mx-auto mb-3 text-primary-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
-                    </svg>
-                    <input type="file" name="carteira" id="carteira"
-                           accept=".png,.jpg,.jpeg,image/png,image/jpeg"
-                           required class="hidden" onchange="updateFileName(this)">
-                    <label for="carteira" class="cursor-pointer">
+                    </svg>                    
+                    <label for="{{ form.arquivo.id_for_label }}" class="cursor-pointer">
                         <p class="text-primary-700 dark:text-gray-300 font-medium">Clique ou arraste a imagem aqui</p>
                         <p class="text-sm text-primary-200 dark:text-gray-400 mt-1">Formatos: .png, .jpg, .jpeg</p>
                     </label>
                     <p id="file-name" class="text-sm text-primary-200 dark:text-gray-400 mt-3 hidden"></p>
                 </div>
-                {% if carteira_atual %}
-                <p class="text-xs text-primary-500 dark:text-gray-400 mt-2">Deixe vazio para manter a imagem atual</p>
+                {% if carteira and carteira.arquivo %}
+                <p class="text-xs text-primary-500 dark:text-gray-400 mt-2">Selecione novo arquivo para substituir o atual</p>
+                {% endif %}
+                {% if form.arquivo.errors %}
+                <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                    {{ form.arquivo.errors }}
+                </div>
                 {% endif %}
             </div>
 
             <!-- Botões -->
             <div class="flex flex-col sm:flex-row gap-4 pt-4 border-t border-primary-200 dark:border-gray-700">
                 <button type="submit" class="flex-1 bg-primary-200 hover:bg-primary-400 text-white py-3 px-6 rounded-lg font-medium transition-colors">
-                    {% if carteira_atual %}Atualizar QR Code{% else %}Anexar Carteirinha{% endif %}
+                    {% if carteira and carteira.arquivo %}Atualizar QR Code{% else %}Anexar Carteirinha{% endif %}
                 </button>
                 <a href="{% url 'alunos:info' %}" class="border border-primary-200 dark:border-gray-500 flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-primary-900 dark:text-gray-100 py-3 px-6 rounded-lg font-medium text-center transition-colors">
                     Cancelar
                 </a>
             </div>
         </form>
-        </div>
-        </div>
+    </div>
     </div>
 </section>
 {% endblock %}
@@ -95,7 +90,7 @@ function updateFileName(input) {
 // Drag and Drop handling
 document.addEventListener('DOMContentLoaded', function() {
     const dropzone = document.getElementById('dropzone');
-    const fileInput = document.getElementById('carteira');
+    const fileInput = document.getElementById('id_carteira_arquivo');
 
     if (!dropzone || !fileInput) return;
 

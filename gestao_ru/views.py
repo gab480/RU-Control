@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from usuarios.models import PendingRegistration
 from gestao_ru.models import CardapioAlmoco, CardapioJantar, HorarioFuncionamento, ChavePix
-from gestao_ru.forms import ChavePixForm
+from gestao_ru.forms import ChavePixForm, ComprovanteDecisaoForm
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import Group
 from django.contrib import messages
@@ -10,11 +10,36 @@ from django.utils import timezone
 import pandas as pd
 from datetime import timedelta
 import unicodedata
+from django.core.cache import cache
+from django.db import transaction
+from alunos.models import ComprovantePix, PagamentoDiario
 
 
 @login_required
 def home(request):
-    return render(request, 'gestao/home.html', {'current_page':'home'})
+
+    hoje = timezone.now()
+
+    checkins_almoco = PagamentoDiario.objects.filter(
+        tipo_refeicao = 'almoco',
+        checkin_realizado = True,
+        data = hoje
+    ).count
+
+
+    checkins_jantar = PagamentoDiario.objects.filter(
+        tipo_refeicao = 'jantar',
+        checkin_realizado = True,
+        data = hoje
+    ).count()
+
+    contexto = {
+        'current_page':'home', 
+        'checkins_almoco': checkins_almoco,
+        'checkins_jantar': checkins_jantar
+    }
+
+    return render(request, 'gestao/home.html', contexto)
 
 @login_required
 def hours(request):
@@ -792,9 +817,6 @@ def pix_delete(request):
     return render(request, 'gestao/pix_delete_confirm.html', context)
 
 
-# ==========================================
-# APROVAÇÃO DE CADASTROS (apenas fiscal)
-# ==========================================
 
 def _is_fiscal(user):
     """Verifica se o usuário é o fiscal configurado."""
@@ -871,9 +893,108 @@ def aprovacao_detail(request, token):
     }
     return render(request, 'gestao/aprovacao_detail.html', context)
 
-def aprovar_comprovantes_almoco(request):
-    return render(request, 'gestao/aprovar_comprovantes_almoco.html')
+def _check_rate_limit(request, key_prefix, limit=30, window=60):
+    """Rate limiting simples via cache (30 req/min)"""
+    key = f"ratelimit:{key_prefix}:{request.user.id}"
+    current = cache.get(key, 0)
+    if current >= limit:
+        return False
+    cache.set(key, current + 1, window)
+    return True
 
+
+def _aprovar_comprovantes(request, tipo_refeicao):
+    """Lista comprovantes por status + ações aprovar/recusar"""
+    # Auto-expirar > 15 dias
+    ComprovantePix.objects.filter(
+        tipo_refeicao=tipo_refeicao,
+        status='pendente',
+        criado_em__lt=timezone.now() - timedelta(days=15)
+    ).update(status='expirado', atualizado_em=timezone.now())
+
+    # Buscar comprovantes
+    comprovantes = ComprovantePix.objects.filter(
+        tipo_refeicao=tipo_refeicao
+    ).select_related('aluno', 'decidido_por').order_by('-criado_em')
+
+    # Separar por status
+    pendentes = [c for c in comprovantes if c.status == 'pendente']
+    aprovados = [c for c in comprovantes if c.status == 'aprovado']
+    recusados = [c for c in comprovantes if c.status == 'recusado']
+    expirados = [c for c in comprovantes if c.status == 'expirado']
+
+    # Processar decisão (POST)
+    if request.method == 'POST':
+        # Rate limiting: 30 aprovações/minuto
+        if not _check_rate_limit(request, 'aprovar_comprovante', limit=30, window=60):
+            messages.error(request, 'Muitas tentativas. Aguarde um minuto.')
+            return redirect(request.path)
+
+        comprovante_id = request.POST.get('comprovante_id')
+        acao = request.POST.get('acao')
+        observacao = request.POST.get('observacao', '').strip()
+
+        comprovante = get_object_or_404(ComprovantePix, id=comprovante_id, tipo_refeicao=tipo_refeicao)
+
+        if not comprovante.pode_ser_decidido:
+            messages.error(request, 'Este comprovante não pode mais ser decidido (expirado ou já processado).')
+        else:
+            try:
+                with transaction.atomic():
+                    if acao == 'aprovar':
+                        comprovante.status = 'aprovado'
+                        comprovante.decidido_em = timezone.now()
+                        comprovante.decidido_por = request.user
+                        comprovante.save(update_fields=['status', 'decidido_em', 'decidido_por', 'atualizado_em'])
+
+                        # CRIAR/ATUALIZAR PAGAMENTO DIÁRIO (CHECK-IN)
+                        PagamentoDiario.criar_ou_atualizar_checkin(comprovante)
+
+                        messages.success(request, f'Comprovante de {comprovante.aluno.get_full_name() or comprovante.aluno.username} APROVADO. Check-in registrado!')
+
+                    elif acao == 'recusar':
+                        if not observacao:
+                            messages.error(request, 'Motivo da recusa é obrigatório.')
+                            return redirect(request.path)
+
+                        comprovante.status = 'recusado'
+                        comprovante.decidido_em = timezone.now()
+                        comprovante.decidido_por = request.user
+                        comprovante.observacao = observacao
+                        comprovante.save(update_fields=['status', 'decidido_em', 'decidido_por', 'observacao', 'atualizado_em'])
+
+                        messages.success(request, f'Comprovante de {comprovante.aluno.get_full_name() or comprovante.aluno.username} RECUSADO.')
+
+            except Exception as e:
+                messages.error(request, f'Erro ao processar: {str(e)}')
+
+        return redirect(request.path)
+
+    tipo_display = 'Almoço' if tipo_refeicao == 'almoco' else 'Jantar'
+
+    context = {
+        'tipo_refeicao': tipo_refeicao,
+        'tipo_display': tipo_display,
+        'pendentes': pendentes,
+        'aprovados': aprovados,
+        'recusados': recusados,
+        'expirados': expirados,
+        'current_page': f'aprovar_comprovantes_{tipo_refeicao}',
+    }
+    template = f'gestao/aprovar_comprovantes_{tipo_refeicao}.html'
+    return render(request, template, context)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff, login_url='account_login')
+def aprovar_comprovantes_almoco(request):
+    """Lista comprovantes de almoço pendentes + ações"""
+    return _aprovar_comprovantes(request, 'almoco')
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff, login_url='account_login')
 def aprovar_comprovantes_jantar(request):
-    return render(request, 'gestao/aprovar_comprovantes_jantar.html')
+    """Lista comprovantes de jantar pendentes + ações"""
+    return _aprovar_comprovantes(request, 'jantar')
 

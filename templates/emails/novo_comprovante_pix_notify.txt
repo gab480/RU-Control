@@ -1,0 +1,27 @@
+Novo comprovante PIX recebido no RU Control
+==============================================
+
+Olá,
+
+Um novo comprovante de pagamento PIX foi enviado por um aluno e aguarda análise da equipe.
+
+Detalhes do comprovante:
+------------------------
+Aluno: {{ comprovante.aluno.get_full_name|default:comprovante.aluno.username }}
+E-mail: {{ comprovante.aluno.email }}
+Refeição: {{ comprovante.get_tipo_refeicao_display }}
+Valor: {{ valor }}
+Data/Hora do envio: {{ comprovante.criado_em|date:"d/m/Y H:i" }}
+Nome do arquivo: {{ comprovante.nome_original }}
+Tamanho: {{ comprovante.tamanho_bytes|filesizeformat }}
+
+Ação necessária:
+----------------
+Acesse o painel de gestão para aprovar ou recusar:
+{{ admin_url }}
+
+⚠️ Comprovantes pendentes expiram automaticamente após 15 dias.
+
+---
+RU Control - Restaurante Universitário UFERSA Campus Caraúbas
+Este é um email automático, não responda.

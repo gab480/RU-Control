@@ -2,14 +2,14 @@
 
 {% block title %}
     <div class="flex-shrink-0">
-        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-4xl font-semibold text-center">
+        <h1 class="text-primary-200 dark:text-gray-500 text-lg sm:text-xl md:text-2xl lg:text-4xl font-semibold text-center">
             Carteirinha do RU
         </h1>
     </div>
 {% endblock %}
 
 {% block content %}
-<section class="flex-1 min-h-0 lg:min-h-[630px] p-4 lg:p-6 transition-all mt-6 lg:ml-16">
+<section class="flex-1 min-h-0 lg:min-h-[630px] p-4 lg:p-6 transition-all mt-6">
     <!-- Container principal com altura controlada alinhada ao navbar -->
     <div class="flex flex-col h-full max-h-[630px] overflow-hidden">
 
@@ -26,14 +26,14 @@
 
                     <!-- Área do QR Code (flex-1 para preencher espaço entre header e footer) -->
                     <main class="flex-1 flex items-center justify-center p-6 min-h-0">
-                        {% if carteira_atual and carteira_atual.carteira %}
+                        {% if carteira and carteira.arquivo %}
                             <!-- Com carteirinha anexada -->
                             <div class="text-center max-w-xs w-full">
-                                <img src="{{ carteira_atual.carteira.url }}"
+                                <img src="{{ carteira.arquivo.url }}"
                                      alt="QR Code da carteirinha"
-                                     class="w-80 h-80 rounded-lg border border-primary-200 dark:border-gray-700 shadow-md mx-auto">
+                                     class="w-80 h-auto rounded-lg border border-primary-200 dark:border-gray-700 shadow-md mx-auto">
                                 <p class="mt-2 text-xs text-primary-200 dark:text-gray-400 font-mono">
-                                    {{ carteira_atual.carteira.name|cut:"carteiras/" }}
+                                    {{ carteira.arquivo.name|cut:"carteiras/" }}
                                 </p>
                             </div>
                         {% else %}
@@ -52,7 +52,7 @@
                     <footer class="flex-shrink-0 w-full">
                         <div class="bg-white border-primary-200 dark:bg-gray-800 px-4 lg:px-6 py-3 lg:py-4 border-t border-primary-200 dark:border-gray-700 rounded-xl">
                             <div class="flex gap-2 justify-center">
-                                {% if carteira_atual and carteira_atual.carteira %}
+                                {% if carteira and carteira.arquivo %}
                                     <a href="{% url 'alunos:upload_carteira' %}" class="bg-primary-200 hover:bg-primary-400 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
                                         <i class="fa-solid fa-pen-to-square mr-1"></i>Editar
                                     </a>
