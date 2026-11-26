@@ -4,7 +4,7 @@
      <!-- Header -->
       <div class="flex flex-col justify-center mb-2">
           {% if cardapio %}
-              <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+              <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-4xl font-semibold text-center">
                   Cardápio de Jantar
               </h1>
               <p class="text-center text-primary-400 dark:text-gray-500 mt-1 text-sm">
@@ -17,7 +17,7 @@
                   • Atualizado: {{ cardapio.atualizado_em|date:"d/m/Y H:i" }}
               </p>
           {% else %}
-              <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+              <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-4xl font-semibold text-center">
                   Cardápio de Jantar
               </h1>
               <p class="text-center text-primary-400 dark:text-gray-500 mt-2">Nenhum cardápio publicado</p>
@@ -56,8 +56,8 @@
                                 <th class="px-4 lg:px-6 py-3 text-center font-semibold">Prato principal 2</th>
                                 <th class="px-4 lg:px-6 py-3 text-center font-semibold">Prato principal vegetariano</th>
                                 <th class="px-4 lg:px-6 py-3 text-center font-semibold">Salada</th>
-                                <th class="px-4 lg:px-6 py-3 text-center font-semibold">Leguminosa</th>
-                                <th class="px-4 lg:px-6 py-3 text-center font-semibold">Legumisona vegetariana</th>
+                                <th class="px-4 lg:px-6 py-3 text-center font-semibold">Café</th>
+                                <th class="px-4 lg:px-6 py-3 text-center font-semibold">Pão</th>
                                 <th class="px-4 lg:px-6 py-3 text-center font-semibold">Acompanhamento 1</th>
                                 <th class="px-4 lg:px-6 py-3 text-center font-semibold">Acompanhamento 2</th>
                                 <th class="px-4 lg:px-6 py-3 text-center font-semibold">Suco</th>                                
@@ -79,8 +79,8 @@
                                 <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.prato_principal_2 }}</td>
                                 <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.prato_principal_vegetariano }}</td>
                                 <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.salada }}</td>
-                                <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.leguminosa }}</td>
-                                <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.leguminosa_vegetariana }}</td>
+                                <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.cafe }}</td>
+                                <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.pao }}</td>
                                 <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.acompanhamento_1 }}</td>
                                 <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.acompanhamento_2 }}</td>
                                 <td class="px-4 lg:px-6 py-3 text-center text-primary-700 dark:text-gray-300">{{ dia.itens.suco }}</td>

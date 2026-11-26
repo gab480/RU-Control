@@ -23,15 +23,15 @@
     <!--BG-->
     <section class="dark:bg-zinc-800 bg-primary-100 flex flex-col min-h-screen transition-all duration-300 ease-out delay-150">
 
-        <div class="flex justify-center mt-10 gap-4 items-center">
+        <div class="mb-6 sm:mb-0 flex justify-center mt-10 gap-4 items-center">
             {% block title %}
             {% endblock %}
 
-            <header class="h-20 border-2 border-primary-200 dark:border-gray-500 rounded-xl"></header>
+            <header class="hidden sm:flex h-20 border-2 border-primary-200 dark:border-gray-500 rounded-xl"></header>
 
             {% block logo %}
             <!--Logo div-->
-                <div id="logo" class="flex flex justify-center h-36 m-2.5">
+                <div id="logo" class="hidden sm:flex flex justify-center h-36 m-2.5">
                     <img class="w-auto object-contain h-36" src="{% static 'img/MODELO.png' %}" alt="Logo">
                 </div>
             {% endblock %}
@@ -56,9 +56,9 @@
 
         {% block navbar %}
             <!--Navbar-->
-            <nav id="nav_bar" class="z-50 dark:bg-gray-500 bg-primary-200 w-full md:w-[680px] lg:w-[72px] flex mx-14 lg:flex-col flex-row lg:h-[680px] p-2.5
+            <nav id="nav_bar" class="z-50 dark:bg-gray-500 bg-primary-200 w-full md:w-full lg:w-[72px] flex mx-4 lg:flex-col flex-row lg:h-[700px] p-2.5
                         gap-5 md:gap-[65px] items-center justify-center rounded-xl text-primary-100 dark:text-gray-700
-                        text-3xl transition-all lg:mb-0 mb-14">
+                        text-3xl transition-all lg:mb-0 mb-14 -translate-x-4 sm:-translate-x-0">
 
                 <!--Home section-->
                 <a href="{% url 'gestao_ru:home' %}" class="hidden sm:flex">
@@ -77,45 +77,6 @@
                     </div>
                 </a>
 
-                <!--options-->
-                <div id="menu-op" class="relative  lg:w-full hover:bg-primary-300 sm:hidden
-                rounded-xl hover:border-[2px] hover:border-primary-400 transition-all duration-320
-                dark:hover:text-primary-100 dark:hover:bg-gray-700 dark:hover:border-gray-600">
-
-                    <i class="fa fa-bars p-[8px] text-[32px] border-primary-400" aria-hidden="true" id="menu"></i>
-
-                    <div class="flex justify-center">
-                    
-                    <div id="menu-dropdown" class="text-center dark:bg-gray-700 dark:border-gray-700 top-full hidden absolute group-hover:flex border-4 border-primary-400
-                    flex-col bg-primary-400 text-primary-100 text-6 rounded-xl p-1 text-[18px] whitespace-nowrap shadow-lg z-10 font-semibold transition-all">
-                        <a href="{% url 'gestao_ru:home' %}">
-                            <span class="px-11 py-2 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Inicio</span>
-                        </a>
-
-                        <a href="{% url 'gestao_ru:hours' %}">
-                            <span class="px-11 py-2 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Horários</span>
-                        </a>
-
-                        <a href="{% url 'gestao_ru:pix' %}">
-                            <span class="px-11 py-2 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Chave pix</span>
-                        </a>
-
-                        <a href="{% url 'gestao_ru:lunch' %}">
-                            <span class="px-11 py-2 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Cardápio do almoço</span>
-                        </a>
-
-                        <a href="{% url 'gestao_ru:dinner' %}">
-                            <span class="px-11 py-2 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Cardápio do jantar</span>
-                        </a>
-
-                        {% if request.user.username == 'nutricionista_fiscal' or request.user.groups.all.0.name == 'FiscaisRU' %}
-                        <a href="{% url 'gestao_ru:aprovacao_list' %}">
-                            <span class="px-11 py-2 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Aprovar cadastros</span>
-                        </a>
-                        {% endif %}
-                    </div>
-                    </div>
-                </div>
 
                 <!--Information section-->
                 <div class="hidden sm:flex relative group items-center justify-center lg:w-full  {% if current_page not in 'hours,pix' %} dark:hover:text-primary-100 dark:hover:bg-gray-700 dark:hover:border-gray-600 hover:bg-primary-300
@@ -160,10 +121,10 @@
                 <!--Aprovação section (apenas fiscal)-->
                 {% if request.user.username == 'nutricionista_fiscal' or request.user.groups.all.0.name == 'FiscaisRU' %}                
                 <a href="{% url 'gestao_ru:aprovacao_list' %}" class="hidden sm:flex">
-                    <div class=" relative group lg:w-full {% if current_page != 'aprovacao_list' %} dark:hover:text-primary-100 dark:hover:bg-gray-700 dark:hover:border-gray-600 hover:bg-primary-300
+                    <div class=" relative group lg:w-full {% if current_page != 'aprovacao' %} dark:hover:text-primary-100 dark:hover:bg-gray-700 dark:hover:border-gray-600 hover:bg-primary-300
                     rounded-xl hover:border-[2px] hover:border-primary-400 transition-all duration-320 {% endif %} transition-all duration-320">
 
-                            <i class="fa fa-user-check p-[8px] text-[25px] {% if current_page == 'arovacao_list' %} dark:text-primary-100 dark:bg-gray-700 dark:border-gray-600 bg-primary-300 border-[2px] border-primary-400 rounded-xl {% endif %}" aria-hidden="true" id="home"></i>
+                            <i class="fa fa-user-check p-[8px] text-[29px] {% if current_page == 'aprovacao' %} dark:text-primary-100 dark:bg-gray-700 dark:border-gray-600 bg-primary-300 border-[2px] border-primary-400 rounded-xl {% endif %}" aria-hidden="true" id="home"></i>
 
                         <div class="left-4 -translate-x-16 lg:translate-x-0 transform -trangray-x-1/2 absolute lg:trangray-x-[px] lg:left-full lg:top-0 hidden group-hover:flex border-4 border-primary-400
                         flex-col bg-primary-400 text-primary-100 text-6 rounded-xl p-1 text-[18px] whitespace-nowrap shadow-lg z-10 font-semibold transition-all
@@ -203,6 +164,46 @@
                 </div>
             </a>
 
+            <!--options-->
+                <div id="menu-op" class="relative  lg:w-full hover:bg-primary-300 sm:hidden
+                rounded-xl hover:border-[2px] hover:border-primary-400 transition-all duration-320
+                dark:hover:text-primary-100 dark:hover:bg-gray-700 dark:hover:border-gray-600">
+
+                    <i class="fa fa-bars p-[8px] text-[32px] border-primary-400" aria-hidden="true" id="menu"></i>
+
+                    <div class="flex justify-center">
+                    
+                    <div id="menu-dropdown" class="text-center dark:bg-gray-700 dark:border-gray-700 top-full hidden absolute group-hover:flex border-4 border-primary-400
+                    flex-col bg-primary-400 text-primary-100 text-6 rounded-xl p-1 text-[18px] whitespace-nowrap shadow-lg z-10 font-semibold transition-all">
+                        <a href="{% url 'gestao_ru:home' %}">
+                            <span class="px-11 py-2 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Inicio</span>
+                        </a>
+
+                        <a href="{% url 'gestao_ru:hours' %}">
+                            <span class="px-11 py-2 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Horários</span>
+                        </a>
+
+                        <a href="{% url 'gestao_ru:pix' %}">
+                            <span class="px-11 py-2 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Chave pix</span>
+                        </a>
+
+                        <a href="{% url 'gestao_ru:lunch' %}">
+                            <span class="px-11 py-2 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Cardápio do almoço</span>
+                        </a>
+
+                        <a href="{% url 'gestao_ru:dinner' %}">
+                            <span class="px-11 py-2 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Cardápio do jantar</span>
+                        </a>
+
+                        {% if request.user.username == 'nutricionista_fiscal' or request.user.groups.all.0.name == 'FiscaisRU' %}
+                        <a href="{% url 'gestao_ru:aprovacao_list' %}">
+                            <span class="px-11 py-2 dark:hover:text-gray-600 hover:text-primary-200 transition-all duration-320 hover:bg-primary-100 rounded-xl">Aprovar cadastros</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                    </div>
+                </div>
+
             <!--theme section-->
             <button id="theme" class="bg-primary-300 text-[34px] p-2 rounded-xl border-primary-400
                                     border-[2px] dark:bg-gray-700 dark:border-gray-600 text-primary-100
@@ -226,7 +227,10 @@
     </div>
         
     
-
+    <!--Logo div-->
+    <div id="logo" class="sm:hidden flex flex justify-center h-36 m-2.5">
+        <img class="w-auto object-contain h-36" src="{% static 'img/MODELO.png' %}" alt="Logo">
+    </div>
      
     </section>
 

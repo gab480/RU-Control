@@ -1,0 +1,149 @@
+{% extends 'alunos/navbar.html' %}
+
+{% block title %}
+<div class="flex-shrink-0">
+    <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-4xl font-semibold text-center">
+        Comprovante {{ tipo_display }}
+    </h1>
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="flex-1 justify-center min-h-0 p-4 lg:p-6 transition-all mt-6">
+
+    <div class="flex flex-col justify-center mb-2 p-6">
+        <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">
+            Anexar Comprovante do PIX
+        </h1>
+        <p class="text-center text-primary-400 dark:text-gray-500 mt-2 text-sm">
+            Faça upload do comprovante para confirmar o acesso ao {{ tipo_display|lower }}
+        </p>
+        <p class="text-center text-primary-400 dark:text-gray-500 mt-1 text-sm font-medium">
+            Valor: {{ valor }}
+        </p>
+    </div>
+
+    <!-- Formulário -->
+    <div class="w-full mx-auto">
+        <form method="post" enctype="multipart/form-data" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-primary-200 dark:border-gray-700 p-6 lg:p-8">
+            {% csrf_token %}
+
+            <!-- Exibir erros do formulário -->
+            {% if form.non_field_errors %}
+                <div class="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                    {% for error in form.non_field_errors %}
+                        <p class="text-red-700 dark:text-red-300 text-sm">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Arquivo -->
+            <div class="mb-6">
+                <label class="block text-primary-900 dark:text-gray-100 font-medium mb-2">
+                    Comprovante do PIX <span class="text-red-500">*</span>
+                </label>
+
+                {% if form.arquivo.errors %}
+                    <div class="mb-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                        {% for error in form.arquivo.errors %}
+                            <p class="text-red-700 dark:text-red-300 text-sm">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="border-2 border-dashed border-primary-200 dark:border-gray-700 rounded-xl p-8 text-center hover:border-primary-400 dark:hover:border-primary-500 transition-colors relative" id="dropzone">
+                    <svg class="w-12 h-12 mx-auto mb-3 text-primary-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                    </svg>
+                    {{ form.arquivo }}
+                    <label for="{{ form.arquivo.id_for_label }}" class="cursor-pointer">
+                        <p class="text-primary-700 dark:text-gray-300 font-medium">Clique ou arraste o comprovante aqui</p>
+                        <p class="text-sm text-primary-200 dark:text-gray-400 mt-1">Formato: PDF (máx. 2MB)</p>
+                    </label>
+                    <p id="file-name" class="text-sm text-primary-200 dark:text-gray-400 mt-3 hidden"></p>
+                </div>
+            </div>
+
+            <!-- Botões -->
+            <div class="flex flex-col sm:flex-row gap-4 pt-4 border-t border-primary-200 dark:border-gray-700">
+                <button type="submit" class="flex-1 bg-primary-200 hover:bg-primary-400 text-white py-3 px-6 rounded-lg font-medium transition-colors">
+                    Anexar comprovante
+                </button>
+                <a href="{% url 'alunos:fazer_pix' %}" class="border border-primary-200 dark:border-gray-500 flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-primary-900 dark:text-gray-100 py-3 px-6 rounded-lg font-medium text-center transition-colors">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateFileName(input) {
+    const fileName = document.getElementById('file-name');
+    if (input.files.length > 0) {
+        fileName.textContent = input.files[0].name;
+        fileName.classList.remove('hidden');
+    } else {
+        fileName.classList.add('hidden');
+    }
+}
+
+// Drag and Drop handling
+document.addEventListener('DOMContentLoaded', function() {
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('id_arquivo');
+
+    if (!dropzone || !fileInput) return;
+
+    // Prevent default browser behavior (opening file)
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, preventDefaults, false);
+        document.body.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    // Visual feedback
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight() {
+        dropzone.classList.add('border-primary-500', 'bg-primary-50', 'dark:bg-primary-900/20');
+    }
+
+    function unhighlight() {
+        dropzone.classList.remove('border-primary-500', 'bg-primary-50', 'dark:bg-primary-900/20');
+    }
+
+    // Handle dropped files
+    dropzone.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+
+        if (files.length > 0) {
+            fileInput.files = files;
+            updateFileName(fileInput);
+            // Trigger change event for any listeners
+            fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+
+    // Conectar onchange do input file
+    fileInput.addEventListener('change', function() {
+        updateFileName(this);
+    });
+});
+</script>
+{% endblock %}

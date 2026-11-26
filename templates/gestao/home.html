@@ -3,7 +3,7 @@
 {% block title %}
 
 <div class="flex justify-center mb-2">
-    <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-3xl font-semibold text-center">Área inicial</h1>
+    <h1 class="text-primary-200 dark:text-gray-500 text-2xl lg:text-4xl font-semibold text-center">Área inicial</h1>
 </div>
 
 
@@ -15,19 +15,70 @@
 <section class="flex-1 flex-col min-h-0 p-6">
 
     <!-- Grid container: ocupa espaço disponível no flex pai -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-4 gap-6">
-
-        <!-- Graphic div -->
-        <div class="bg-primary-200 dark:bg-gray-500 rounded-xl h-56 sm:h-64 md:min-w-56 md:min-h-72 lg:h-72 xl:h-80 xl:col-span-4"></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
 
         <!-- Information div 1 -->
-        <div class="bg-primary-200 dark:bg-gray-500 rounded-xl h-56 sm:h-64 md:min-w-56 md:min-h-72 lg:h-72"></div>
+        <div class="flex flex-col bg-primary-100 dark:bg-gray-800 border border-primary-200 dark:border-gray-500 rounded-xl overflow-hidden h-full lg:h-[700px]">
+            
+            <header class="text-center p-4 text-lg font-medium text-primary-100 bg-primary-200 dark:bg-gray-700">
+            <h2>Número de comensais confirmados para o almoço</h2> 
+            </header>
+
+            
+            <div class="flex-1 w-full flex flex-col justify-center items-center gap-6 p-4">
+                <div class="text-lg font-medium rounded-xl text-center">
+                    {% if checkins_almoco %}
+                    <div class="bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300">
+                        <h2 class="text-2xl sm:p-6">{{ checkins_almoco }} comensais <br> confirmados</h2>
+                    </div>
+                    {% else %}
+                    <div class="bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded-xl">
+                        <h2 class="text-2xl sm:p-6">Nenhum aluno <br>fez o check-in para o almoço</h2>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            
+            <footer class="border-t border-primary-200 dark:border-gray-500 w-full flex justify-center p-3">
+                <a href="{% url 'gestao_ru:aprovar_comprovantes_almoco' %}" class="bg-primary-200 hover:bg-primary-400 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                    Aprovar comprovantes do pix do almoço
+                </a>
+            </footer>
+
+        </div>
+
 
         <!-- Information div 2 -->
-        <div class="bg-primary-200 dark:bg-gray-500 rounded-xl h-56 sm:h-64 md:min-w-56 md:min-h-72 lg:h-72"></div>
+        <div class="bg-primary-100 dark:bg-gray-800 border border-primary-200 dark:border-gray-500 rounded-xl flex flex-col overflow-hidden h-full lg:h-[700px]">
+            <header class="text-center p-4 text-lg font-medium text-primary-100 bg-primary-200 dark:bg-gray-700">
+               <h2>Número de comensais confirmados para o jantar</h2> 
+            </header>
 
-        <!-- Information div 3 -->
-        <div class="bg-primary-200 dark:bg-gray-500 rounded-xl h-56 sm:h-64 md:min-w-56 md:min-h-72 lg:h-72 xl:col-span-2"></div>
+            <div class="flex-1 w-full flex flex-col justify-center items-center gap-6 p-4">
+                <div class="text-lg font-medium rounded-xl text-center">
+                    {% if checkins_jantar %}
+                    <div class="bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300">
+                        <h2 class="text-2xl">{{ checkins_jantar }} comensais <br> confirmados</h2>
+                    </div>
+                    {% else %}
+                        <div class="bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded-xl">
+                        <h2 class="text-2xl sm:p-6">Nenhum aluno <br>fez o check-in para o jantar</h2>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            
+            <footer class="border-t border-primary-200 dark:border-gray-500 w-full flex justify-center p-3">
+                <a href="{% url 'gestao_ru:aprovar_comprovantes_jantar' %}" class="bg-primary-200 hover:bg-primary-400 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                    Aprovar comprovantes do pix do jantar
+                </a>
+            </footer>
+        </div>
+
+       
+        
 
     </div>
 </section>

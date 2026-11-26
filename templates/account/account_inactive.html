@@ -1,0 +1,155 @@
+{% load i18n %}
+{% load allauth %}
+{% load socialaccount %}
+{% load static %}
+
+
+
+<!DOCTYPE html>
+<html lang="pt-br" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Acesse sua conta RU Control">
+
+    <link rel="icon" type="image/png" href="{% static 'svg/ru-control-favicon.svg' %}">
+    <title>RU Control</title>
+
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <script src="{% static 'js/main.js' %}" defer></script>
+</head>
+
+
+<link rel="icon" type="image/png" href="{% static 'svg/ru-control-favicon.svg' %}">
+
+<body class="min-h-screen bg-primary-100 dark:bg-zinc-900 transition-colors duration-300">
+    <main class="relative flex min-h-screen flex-col lg:flex-row">
+        <!-- Controle de tema -->
+        <div class="absolute right-4 top-4 z-10">
+            <button id="theme" type="button"
+                    aria-label="Alternar tema claro/escuro"
+                    class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-primary-200 bg-white text-xl text-primary-200 shadow-lg transition hover:bg-primary-200 hover:text-white dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
+                <i class="bi bi-brightness-high-fill dark:hidden" aria-hidden="true"></i>
+                <i class="bi bi-moon-stars-fill hidden dark:block" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <!-- Área de identidade visual -->
+        <section class="flex w-full items-center justify-center bg-primary-100 px-6 py-12 dark:bg-zinc-800 lg:min-h-screen dark:border-r-4 dark:border-primary-200 lg:w-1/2">
+            <img src="{% static 'img/MODELO.png' %}"
+                 alt="RU Control — Beta Version"
+                 class="h-auto max-h-[42vh] w-full max-w-3xl object-contain lg:max-h-[80vh]">
+        </section>
+
+        <!-- Área de conteúdo -->
+        <section class="flex w-full flex-1 items-center justify-center px-5 pb-12 pt-4 lg:min-h-screen lg:w-1/2 lg:px-12 lg:py-16">
+            <div class="w-full max-w-md rounded-2xl border-2 border-primary-200 bg-white/90 p-6 shadow-xl backdrop-blur-lg dark:border-gray-600 dark:bg-zinc-800/90 sm:p-9 text-center">
+
+                <!-- Ícone de sucesso -->
+                <div class="mx-auto mb-6 flex h-12 w-14 items-center justify-center rounded-full bg-white dark:bg-zinc-800 dark:border-gray-500 border border-primary-200">                   
+                    <i class="bi bi-clock-history p-4 text-2xl text-primary-200 dark:text-gray-100"></i>
+                </div>
+
+                <header class="mb-6">
+                    <h1 class="text-2xl lg:text-3xl font-bold text-primary-200 dark:text-gray-100">
+                        {% trans "Solicitação enviada!" %}
+                    </h1>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                        {% trans "Sua solicitação de acesso foi recebida e está aguardando análise." %}
+                    </p>
+                </header>
+
+                <!-- Info box -->
+                <div class="mb-6 p-4 rounded-xl bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 text-left">
+                   
+                    <div class="flex items-start gap-3">
+                        <i class="fa fa-info-circle text-primary-900 dark:text-gray-100 mt-0.5" aria-hidden="true"></i>
+                        <div>
+                            <h3 class="font-semibold text-primary-900 dark:text-gray-100 mb-2">
+                                {% trans "O que acontece agora?" %}
+                            </h3>
+                   
+                            <ul class="text-sm text-primary-900 dark:text-gray-100 space-y-1 list-disc list-inside">
+                                <li>{% trans "O fiscal do RU (nutricionista) irá analisar seus dados." %}</li>
+                                <li>{% trans "Você receberá um e-mail assim que a decisão for tomada." %}</li>
+                                <li>{% trans "Prazo máximo: <strong>7 dias úteis</strong>." %}</li>
+                                <li>{% trans "Se aprovado: sua conta será ativada e você poderá acessar /gestao/." %}</li>
+                                <li>{% trans "Se rejeitado: receberá o motivo e poderá tentar novamente." %}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalhes da solicitação (se disponível) -->
+                {% if request.session.pending_registration_email %}
+                <div class="mb-6 p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 text-left">
+                    <h3 class="font-semibold text-gray-700 dark:text-gray-200 mb-3">
+                        {% trans "Detalhes da sua solicitação:" %}
+                    </h3>
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">{% trans "E-mail:" %}</dt>
+                            <dd class="font-medium text-gray-900 dark:text-gray-100">{{ request.session.pending_registration_email }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">{% trans "Enviado em:" %}</dt>
+                            <dd class="font-medium text-gray-900 dark:text-gray-100">{{ request.session.pending_registration_date }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-gray-500 dark:text-gray-400">{% trans "Expira em:" %}</dt>
+                            <dd class="font-medium text-primary-200 dark:text-gray-600">{{ request.session.pending_registration_expiry }}</dd>
+                        </div>
+                    </dl>
+                </div>
+                {% endif %}
+
+                <!-- Ações -->
+                <div class="space-y-3">
+                    <a href="{% url 'account_login' %}"
+                       class="flex w-full items-center justify-center rounded-xl border-2 border-primary-200 bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-primary-200 focus:ring-offset-2 py-3">
+                        {% trans "Voltar para login" %}
+                    </a>
+
+                    <a href="{% provider_login_url 'google' %}"
+                       class="flex w-full items-center justify-center rounded-xl bg-primary-200 font-semibold text-white transition hover:bg-primary-300 focus:outline-none focus:ring-2 focus:ring-gray-200 focus:ring-offset-2 py-3">
+                        {% trans "Sou estudante — Entrar com Google" %}
+                        <i class="fa-brands fa-google ml-3"></i>
+                    </a>
+                </div>
+
+                <!-- Footer -->
+                <footer class="mt-8 text-center text-xs text-gray-500 dark:text-gray-400">
+                    <p>{% trans "RU Control - Restaurante Universitário UFERSA Campus Caraúbas" %}</p>
+                    <p class="mt-1">{% trans "Dúvidas? Entre em contato com o fiscal do RU." %}</p>
+                </footer>
+
+            </div>
+
+
+
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animação de entrada
+            const card = document.querySelector('main section:last-child > div');
+            if (card) {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                requestAnimationFrame(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+

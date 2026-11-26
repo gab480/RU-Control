@@ -161,3 +161,51 @@ def send_rejection_email(pending, request=None):
     except Exception as e:
         logger.exception(f'Falha ao enviar email de rejeição: {e}')
         return False
+
+
+def send_novo_comprovante_notify(comprovante):
+    """
+    Envia email para a equipe fiscal notificando novo comprovante PIX.
+    Fire-and-forget: falha silenciosamente para não travar o upload do aluno.
+    """
+    fiscal_email = get_fiscal_email()
+    if not fiscal_email:
+        logger.warning('Email do fiscal não configurado. Pulando notificação de novo comprovante PIX.')
+        return False
+
+    # Determinar valor baseado no tipo de refeição
+    valor = 'R$ 2,50' if comprovante.tipo_refeicao == 'almoco' else 'R$ 2,00'
+
+    # URL do admin para o comprovante
+    from django.contrib.sites.models import Site
+    from django.urls import reverse
+    domain = Site.objects.get_current().domain
+    protocol = 'https' if not settings.DEBUG else 'http'
+    admin_url = f'{protocol}://{domain}{reverse("admin:alunos_comprovantepix_change", args=[comprovante.pk])}'
+
+    context = {
+        'comprovante': comprovante,
+        'valor': valor,
+        'admin_url': admin_url,
+        'site_name': 'RU Control',
+    }
+
+    subject = f'[RU Control] Novo comprovante PIX: {comprovante.aluno.get_full_name() or comprovante.aluno.username} — {comprovante.get_tipo_refeicao_display()}'
+
+    text_content = render_to_string('emails/novo_comprovante_pix_notify.txt', context)
+    html_content = render_to_string('emails/novo_comprovante_pix_notify.html', context)
+
+    try:
+        send_mail(
+            subject=subject,
+            message=text_content,
+            from_email=settings.DEFAULT_FROM_EMAIL if hasattr(settings, 'DEFAULT_FROM_EMAIL') else None,
+            recipient_list=[fiscal_email],
+            html_message=html_content,
+            fail_silently=True,  # Fire-and-forget: não quebrar fluxo do aluno
+        )
+        logger.info(f'Email de novo comprovante PIX enviado para {fiscal_email} (comprovante: {comprovante.pk})')
+        return True
+    except Exception as e:
+        logger.exception(f'Falha ao enviar email de novo comprovante PIX: {e}')
+        return False
