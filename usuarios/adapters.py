@@ -62,14 +62,28 @@ class UFERSAAccountAdapter(DefaultAccountAdapter):
         request.session['pending_registration_date'] = pending.created_at.strftime('%d/%m/%Y %H:%M')
         request.session['pending_registration_expiry'] = pending.expires_at.strftime('%d/%m/%Y %H:%M')
 
-        # Configura e SALVA o user INATIVO (para allauth criar EmailAddress)
-        user.email = email
-        user.username = email
-        user.first_name = full_name.split()[0] if full_name else ''
-        user.last_name = ' '.join(full_name.split()[1:]) if len(full_name.split()) > 1 else ''
-        user.is_active = False  # IMPORTANTE: inativo até aprovação do fiscal
-        user.is_staff = False
-        user.set_unusable_password()  # senha real está no PendingRegistration
+        # Verifica se já existe User inativo com este email (cadastro anterior rejeitado/expirado)
+        # Reutiliza para evitar UNIQUE constraint failed em username
+        User = get_user_model()
+        existing_user = User.objects.filter(email__iexact=email, is_active=False).first()
+
+        if existing_user:
+            # Reutiliza o user inativo existente
+            user = existing_user
+            user.first_name = full_name.split()[0] if full_name else ''
+            user.last_name = ' '.join(full_name.split()[1:]) if len(full_name.split()) > 1 else ''
+            user.is_active = False
+            user.is_staff = False
+            user.set_unusable_password()
+        else:
+            # Configura novo user INATIVO (para allauth criar EmailAddress)
+            user.email = email
+            user.username = email
+            user.first_name = full_name.split()[0] if full_name else ''
+            user.last_name = ' '.join(full_name.split()[1:]) if len(full_name.split()) > 1 else ''
+            user.is_active = False  # IMPORTANTE: inativo até aprovação do fiscal
+            user.is_staff = False
+            user.set_unusable_password()  # senha real está no PendingRegistration
 
         if commit:
             user.save()
@@ -86,6 +100,12 @@ class UFERSAAccountAdapter(DefaultAccountAdapter):
             import logging
             logger = logging.getLogger(__name__)
             logger.exception('Falha ao enviar email de notificação para fiscal')
+
+    def get_login_redirect_url(self, request):
+        """Redireciona por tipo de usuário após login."""
+        if request.user.is_staff or request.user.is_superuser:
+            return reverse('gestao_ru:home')
+        return reverse('alunos:home')
 
 
 class UFERSASocialAccountAdapter(DefaultSocialAccountAdapter):
