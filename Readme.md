@@ -146,7 +146,7 @@ python manage.py createsuperuser --username nutricionista_fiscal --email fiscal@
 
 ```
 RU-Control/
-├── RU-Control_app/          # Settings, URLs, WSGI/ASGI
+├── ru_control_app/          # Settings, URLs, WSGI/ASGI
 ├── usuarios/                # Auth, aprovação, middleware, adapters allauth
 ├── gestao_ru/               # Área da equipe: cardápios, horários, PIX, aprovações
 ├── alunos/                  # Área do aluno: home, cardápios, carteirinha, comprovantes
