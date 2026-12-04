@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 import pandas as pd
 
 
@@ -141,7 +142,12 @@ class ChavePix(models.Model):
 
     # Controle
     ativa = models.BooleanField(default=True, verbose_name="Ativa")
-    criado_por = models.ForeignKey('usuarios.Funcionario', on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Criado por")
+    criado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True, blank=True,
+        verbose_name="Criado por"
+    )
     criado_em = models.DateTimeField(auto_now_add=True, verbose_name="Criado em")
     atualizado_em = models.DateTimeField(auto_now=True, verbose_name="Atualizado em")
 

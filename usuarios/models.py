@@ -5,18 +5,6 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 
-class Funcionario(models.Model):
-
-    profissoes = (('Nut', 'Nutricionista'), ('Aux', 'Auxiliar de serviços gerais'),
-                  ('Ate', 'Atendente'), ('Coz', 'Cozinheiro'))
-
-    name = models.CharField(max_length=255, blank=False, null=False)
-    cpf = models.CharField(max_length=11, blank=False, null=False)
-    email = models.CharField(max_length=255, blank=False, null=False)
-    password = models.CharField(max_length=50, blank=False, null=False)
-    profission = models.CharField(choices=profissoes, blank=False, null=False)
-
-
 class PendingRegistration(models.Model):
     """
     Solicitação de cadastro aguardando aprovação do fiscal.

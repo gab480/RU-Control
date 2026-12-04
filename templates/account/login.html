@@ -66,6 +66,12 @@
                     </div>
                 {% endif %}
 
+                {% if request.GET.erro == 'email_invalido' %}
+                    <div class="mb-5 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300" role="alert">
+                        Acesso restrito: apenas emails institucionais @alunos.ufersa.edu.br são permitidos.
+                    </div>
+                {% endif %}
+
                 <form method="post" action="{% url 'account_login' %}" class="space-y-5">
                     {% csrf_token %}
                     {% if redirect_field_value %}

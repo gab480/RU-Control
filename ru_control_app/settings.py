@@ -204,7 +204,6 @@ ACCOUNT_EMAIL_VERIFICATION = 'none'
 # Usamos email como username (não pedimos username separado)
 ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 ACCOUNT_LOGIN_METHODS = {'email'}
-ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 
 # Form customizado para signup convencional (adiciona campo profissão)
 ACCOUNT_SIGNUP_FORM_CLASS = 'usuarios.forms.PendingRegistrationForm'
@@ -214,8 +213,8 @@ ACCOUNT_FORMS = {
     'signup': 'usuarios.forms.PendingRegistrationForm',
 }
 
-# Redirecionar para home após login
-LOGIN_REDIRECT_URL = "/"
+
+LOGIN_REDIRECT_URL = '/'
 
 # ==========================================
 # Email Backend (Console em dev, SMTP em prod)

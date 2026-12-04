@@ -53,8 +53,8 @@ def home(request):
             pass
 
 
-    horarios = HorarioFuncionamento.objects.filter(publicado=True).order_by('dia_semana')
-    horario_hoje = horarios[weekday]
+    horarios = list(HorarioFuncionamento.objects.filter(publicado=True).order_by('dia_semana'))
+    horario_hoje = horarios[weekday] if horarios and weekday < len(horarios) else None
 
     context = {
         'current_page': 'home',

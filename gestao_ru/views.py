@@ -17,24 +17,28 @@ from alunos.models import ComprovantePix, PagamentoDiario
 
 @login_required
 def home(request):
+    hoje = timezone.now().date()
 
-    hoje = timezone.now()
+    # Auto-expirar comprovantes pendentes > 15 dias
+    ComprovantePix.objects.filter(
+        status='pendente',
+        criado_em__lt=timezone.now() - timedelta(days=15)
+    ).update(status='expirado', atualizado_em=timezone.now())
 
     checkins_almoco = PagamentoDiario.objects.filter(
-        tipo_refeicao = 'almoco',
-        checkin_realizado = True,
-        data = hoje
-    ).count
-
+        tipo_refeicao='almoco',
+        checkin_realizado=True,
+        data=hoje
+    ).count()
 
     checkins_jantar = PagamentoDiario.objects.filter(
-        tipo_refeicao = 'jantar',
-        checkin_realizado = True,
-        data = hoje
+        tipo_refeicao='jantar',
+        checkin_realizado=True,
+        data=hoje
     ).count()
 
     contexto = {
-        'current_page':'home', 
+        'current_page': 'home',
         'checkins_almoco': checkins_almoco,
         'checkins_jantar': checkins_jantar
     }
@@ -125,22 +129,9 @@ def hours_upload(request):
                 messages.error(request, f'Erro ao processar: {str(e)}')
 
     # Dias da semana para o template
-    DIAS_SEMANA = [
-        (0, 'Segunda-feira'),
-        (1, 'Terça-feira'),
-        (2, 'Quarta-feira'),
-        (3, 'Quinta-feira'),
-        (4, 'Sexta-feira'),
-        (5, 'Sábado'),
-        (6, 'Domingo'),
-    ]
+    DIAS_SEMANA = HorarioFuncionamento.DIAS_SEMANA
 
-    STATUS_CHOICES = [
-        ('aberto', 'Aberto (Almoço e Jantar)'),
-        ('apenas_almoco', 'Apenas Almoço'),
-        ('apenas_jantar', 'Apenas Jantar'),
-        ('fechado', 'Fechado'),
-    ]
+    STATUS_CHOICES = HorarioFuncionamento.STATUS_CHOICES
 
     context = {
         'horario': horario_existente,
@@ -162,15 +153,7 @@ def hours_delete_dia(request, dia_semana):
         messages.error(request, 'Horário não encontrado.')
         return redirect('gestao_ru:hours')
 
-    DIAS_SEMANA = [
-        (0, 'Segunda-feira'),
-        (1, 'Terça-feira'),
-        (2, 'Quarta-feira'),
-        (3, 'Quinta-feira'),
-        (4, 'Sexta-feira'),
-        (5, 'Sábado'),
-        (6, 'Domingo'),
-    ]
+    DIAS_SEMANA = HorarioFuncionamento.DIAS_SEMANA
 
     dia_nome = dict(DIAS_SEMANA)[dia_semana]
 
@@ -197,22 +180,9 @@ def hours_edit_dia(request, dia_semana):
         messages.error(request, 'Horário não encontrado.')
         return redirect('gestao_ru:hours')
 
-    DIAS_SEMANA = [
-        (0, 'Segunda-feira'),
-        (1, 'Terça-feira'),
-        (2, 'Quarta-feira'),
-        (3, 'Quinta-feira'),
-        (4, 'Sexta-feira'),
-        (5, 'Sábado'),
-        (6, 'Domingo'),
-    ]
+    DIAS_SEMANA = HorarioFuncionamento.DIAS_SEMANA
 
-    STATUS_CHOICES = [
-        ('aberto', 'Aberto (Almoço e Jantar)'),
-        ('apenas_almoco', 'Apenas Almoço'),
-        ('apenas_jantar', 'Apenas Jantar'),
-        ('fechado', 'Fechado'),
-    ]
+    STATUS_CHOICES = HorarioFuncionamento.STATUS_CHOICES
 
     if request.method == 'POST':
         almoco_inicio = request.POST.get('almoco_inicio')
