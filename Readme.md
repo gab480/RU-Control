@@ -61,7 +61,7 @@ Sistema de gestão do Restaurante Universitário (RU) para controle de cardápio
 
 ### 1. Clone o repositório
 ```bash
-git clone https://github.com/seu-usuario/ru_control.git
+git clone https://github.com/seu-usuario/RU-Control.git
 cd ru_control
 ```
 
