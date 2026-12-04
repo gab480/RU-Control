@@ -61,8 +61,8 @@ Sistema de gestão do Restaurante Universitário (RU) para controle de cardápio
 
 ### 1. Clone o repositório
 ```bash
-git clone https://github.com/seu-usuario/RU-Control.git
-cd ru_control
+git clone https://github.com/gab480/RU-Control.git
+cd RU-Control
 ```
 
 ### 2. Backend (Django)
@@ -145,8 +145,8 @@ python manage.py createsuperuser --username nutricionista_fiscal --email fiscal@
 ## 📁 Estrutura do Projeto
 
 ```
-ru_control/
-├── ru_control_app/          # Settings, URLs, WSGI/ASGI
+RU-Control/
+├── RU-Control_app/          # Settings, URLs, WSGI/ASGI
 ├── usuarios/                # Auth, aprovação, middleware, adapters allauth
 ├── gestao_ru/               # Área da equipe: cardápios, horários, PIX, aprovações
 ├── alunos/                  # Área do aluno: home, cardápios, carteirinha, comprovantes
